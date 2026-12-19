@@ -34,29 +34,29 @@ a{color:var(--blue-dark)}
    Only transforms are animated, so the browser can move the shapes without redrawing the page. */
 body{position:relative;overflow-x:clip}
 .backdrop,.shapes{position:absolute;inset:0 0 auto;height:max(600px,68vh);overflow:hidden;pointer-events:none}
-.shapes{z-index:-1}
+.shapes{z-index:-1;height:max(720px,82vh);opacity:.5}
 .backdrop{z-index:-2;will-change:transform;
   background:
-    radial-gradient(44% 46% at 50% 0,rgba(255,255,255,.65),transparent 75%),
-    radial-gradient(52rem 34rem at 4% 0,rgba(91,220,108,.5),transparent 74%),
-    radial-gradient(52rem 34rem at 98% 0,rgba(255,212,39,.5),transparent 74%),
-    radial-gradient(40rem 26rem at 34% 58%,rgba(66,133,244,.24),transparent 72%),
-    radial-gradient(38rem 24rem at 68% 46%,rgba(91,220,108,.24),transparent 72%),
-    linear-gradient(#dfe5fc,var(--page));
+    radial-gradient(44% 46% at 50% 0,rgba(255,255,255,.4),transparent 75%),
+    radial-gradient(52rem 34rem at 4% 0,rgba(91,220,108,.2),transparent 74%),
+    radial-gradient(52rem 34rem at 98% 0,rgba(255,212,39,.2),transparent 74%),
+    radial-gradient(40rem 26rem at 34% 58%,rgba(66,133,244,.1),transparent 72%),
+    radial-gradient(38rem 24rem at 68% 46%,rgba(91,220,108,.1),transparent 72%),
+    linear-gradient(#d3d9ec,var(--page));
   -webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent)}
 /* The squares go from sharp at the corners, through soft, to a glossy blur behind the cards. The
    three layers overlap, so there is no edge between them. Nothing moves in here, so the blur is
    drawn once. The moving shapes sit in a layer of their own. */
 .backdrop::before,.backdrop::after,.backdrop i{content:"";position:absolute;inset:-40px}
 .backdrop::before{
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.24' stroke-width='1.5'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E");
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.15' stroke-width='1.5'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E");
   -webkit-mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,transparent 34%,#000 92%);mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,transparent 34%,#000 92%)}
 .backdrop::after{
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.42' stroke-width='3'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E");
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.17' stroke-width='3'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E");
   filter:blur(3px);
   -webkit-mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,rgba(0,0,0,.35) 10%,#000 48%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,rgba(0,0,0,.35) 10%,#000 48%,rgba(0,0,0,.15) 100%)}
 .backdrop i{
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='560'%3E%3Cpath fill='%235bdc6c' fill-opacity='.5' d='M30 60h170v170H30zM520 330h150v150H520z'/%3E%3Cpath fill='%23ffd427' fill-opacity='.45' d='M400 30h190v190H400z'/%3E%3Cpath fill='%232f5be7' fill-opacity='.26' d='M190 270h180v180H190z'/%3E%3C/svg%3E");
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='560'%3E%3Cpath fill='%235bdc6c' fill-opacity='.2' d='M30 60h170v170H30zM520 330h150v150H520z'/%3E%3Cpath fill='%23ffd427' fill-opacity='.2' d='M400 30h190v190H400z'/%3E%3Cpath fill='%232f5be7' fill-opacity='.13' d='M190 270h180v180H190z'/%3E%3C/svg%3E");
   filter:blur(34px) saturate(1.2);
   -webkit-mask-image:radial-gradient(ellipse 80% 120% at 50% 40%,#000 30%,rgba(0,0,0,.45) 100%);mask-image:radial-gradient(ellipse 80% 120% at 50% 40%,#000 30%,rgba(0,0,0,.45) 100%)}
 .shape{position:absolute;overflow:visible;animation:drift 16s ease-in-out infinite alternate}
@@ -66,7 +66,7 @@ body{position:relative;overflow-x:clip}
 .shape-4{left:5.4%;top:24px;width:30px;color:#4285f4;animation-duration:15s}
 .shape-5{left:5%;top:470px;width:44px;color:rgba(53,194,76,.8);animation-duration:21s}
 .shape-6{right:1.2%;top:96px;width:112px;color:rgba(240,180,0,.75);animation-duration:20s}
-.shape-7{right:.8%;top:340px;width:84px;color:#35c24c;animation-duration:17s}
+.shape-7{right:.8%;top:calc(50vh + 118px);width:84px;color:#35c24c;animation-duration:17s}
 .shape-8{right:6%;top:286px;width:36px;color:#4285f4;animation-duration:14s}
 .shape-9{right:6.4%;top:476px;width:18px;color:#f0b400;animation-duration:12s}
 .shape-10{right:7%;top:18px;width:40px;color:rgba(47,91,231,.5);animation-duration:18s}
@@ -111,10 +111,10 @@ fieldset{min-width:0;margin:0;padding:0;border:0}
 .model b{display:block;font-size:14px;font-weight:600}
 .model small{font-size:12.5px;color:var(--ink-3)}
 
-/* Event tag, fixed to the corner of the screen where the margin has room for it */
-.corner-tag{width:fit-content;margin:0 auto 28px;padding:8px 18px;font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--ink);background:linear-gradient(90deg,#5bdc6c,#ffd427);border-radius:999px}
+/* Event tag, half-way down the right edge of the screen where the margin has room for it */
+.edge-tag{width:fit-content;margin:0 auto 28px;padding:8px 18px;font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--ink);background:linear-gradient(90deg,#5bdc6c,#ffd427);border-radius:999px}
 @media (min-width:1380px){
-  .corner-tag{position:fixed;right:0;bottom:0;z-index:15;margin:0;padding:20px 10px;font-size:14px;writing-mode:vertical-rl;background:linear-gradient(#5bdc6c,#ffd427);border-radius:18px 0 0 0;box-shadow:-6px -6px 24px rgba(40,52,110,.16)}
+  .edge-tag{position:fixed;right:0;top:50%;translate:0 -50%;z-index:15;margin:0;padding:20px 10px;font-size:14px;writing-mode:vertical-rl;background:linear-gradient(#5bdc6c,#ffd427);border-radius:18px 0 0 18px;box-shadow:-6px 0 24px rgba(40,52,110,.16)}
 }
 
 /* Controls */
