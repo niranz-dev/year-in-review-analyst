@@ -72,9 +72,13 @@ function addOwn(entries, problems = []) {
     count && `Added ${count} ${count === 1 ? 'entry' : 'entries'}. ${describe(getState().entries)}`,
     undated && `${undated} had no date and ${undated === 1 ? 'is' : 'are'} placed at 1 July.`,
     problems.length && `Skipped: ${problems.join('; ')}.`,
+    count && 'Now press Analyse my year.',
   ];
   drawAll(messages.filter(Boolean).join(' '), { error: problems.length > 0 });
 }
+
+/** The header button works from any tab, so the result is always shown on Your year. */
+$('#uploadData').addEventListener('click', () => $('#fileInput').click());
 
 $('#fileInput').addEventListener('change', async ({ target }) => {
   const files = [...target.files].slice(0, LIMITS.maxFiles);
@@ -84,6 +88,8 @@ $('#fileInput').addEventListener('change', async ({ target }) => {
     results.flatMap((r) => r.value ?? []),
     results.flatMap((r) => (r.reason ? [r.reason.message] : [])),
   );
+  ui.showTab('data');
+  window.scrollTo({ top: 0 });
 });
 
 $('#addPaste').addEventListener('click', () => {
