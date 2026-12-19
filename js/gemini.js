@@ -30,8 +30,9 @@ async function callOnce(model, apiKey, prompt, schema, signal) {
 }
 
 /**
- * Run a prompt. Falls back through MODEL_CANDIDATES once, then gives up so the
- * caller can switch to the pre-computed demo result instead of showing a dead screen.
+ * Run a prompt against the first reachable model in MODEL_CANDIDATES.
+ * On total failure it throws: the caller surfaces the error rather than
+ * substituting a canned answer.
  */
 export async function generate(prompt, schema = null) {
   const { apiKey, model } = getState();

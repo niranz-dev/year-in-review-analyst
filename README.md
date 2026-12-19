@@ -88,8 +88,13 @@ python3 -m http.server 8000      # or: npm start
 open http://localhost:8000
 ```
 
-A 35-entry sample year loads on open, so every screen is explorable immediately. Paste a Gemini
-API key in the header to run live against your own data.
+**Evaluators: paste a Gemini API key in the header first.** Every feature makes a real
+model call — nothing is canned, so nothing runs without one. A free key takes about thirty
+seconds at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+
+A 35-entry sample year (`data/sample-year.json`) loads on open as *input* to analyse, so you can
+exercise all seven flows immediately without writing a journal first. Replace it with your own
+files at any time — it is sample input, never sample output.
 
 ```bash
 npm test                              # 21 unit tests, no dependencies
@@ -105,9 +110,10 @@ the story. Four use `responseSchema` for structured JSON.
 
 ## 4. Assumptions made
 
-1. **The reviewer may not have a Gemini API key.** Every flow therefore falls back to a
-   pre-computed analysis of the sample year, so the whole product is explorable without
-   credentials rather than showing an error screen.
+1. **A Gemini API key is required, by design.** There is deliberately no offline or
+   pre-computed path: a canned answer dressed up as model output would misrepresent what the
+   product does. Without a key the app says so plainly and stops. A free key takes about
+   thirty seconds at aistudio.google.com/apikey.
 2. **A single user's year, held client-side.** No backend, no accounts, no database. Entries
    never leave the browser except as prompt content sent to Gemini, which keeps the privacy
    story simple and honest.

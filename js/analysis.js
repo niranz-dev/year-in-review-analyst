@@ -1,6 +1,9 @@
 /**
- * Orchestration layer. Each function returns validated data, and every one of them
- * degrades to the pre-computed demo result instead of leaving the screen empty.
+ * Orchestration layer.
+ *
+ * Every function here reaches a live Gemini call. There is deliberately no offline
+ * or pre-computed path: a canned answer dressed up as model output would be a lie
+ * about what the product does, so when there is no key the UI says so and stops.
  */
 import { generate } from './gemini.js';
 import * as P from './prompts.js';
@@ -8,13 +11,17 @@ import { getState, set, resolveEvidence } from './store.js';
 import { publicEntries, shareableInsights, scrub } from './privacy.js';
 import { LIMITS } from './config.js';
 
-const loadDemo = (() => {
-  let cached = null;
-  return async () => {
-    if (!cached) cached = await fetch('data/demo-analysis.json').then((r) => r.json());
-    return cached;
-  };
-})();
+export class NeedsKeyError extends Error {
+  constructor() {
+    super('Connect a Gemini API key to run this. Nothing here is pre-computed — '
+        + 'every insight comes from a live model call on your own entries.');
+    this.name = 'NeedsKeyError';
+  }
+}
+
+function requireKey() {
+  if (!getState().apiKey) throw new NeedsKeyError();
+}
 
 /**
  * Drop cited ids that do not exist, then re-grade confidence from what survived.
@@ -50,48 +57,28 @@ export function verifyInsights(insights) {
 }
 
 export async function analyseYear() {
-  const { entries, demo } = getState();
+  requireKey();
+  const { entries } = getState();
   if (!entries.length) throw new Error('Load some entries first.');
-  if (demo) {
-    const d = await loadDemo();
-    set({ energy: d.energy, insights: verifyInsights(d.insights) });
-    return { live: false };
-  }
+
   const out = await generate(P.analysisPrompt(entries), P.analysisSchema);
   set({ energy: out.energy || [], insights: verifyInsights(out.insights || []) });
-  return { live: true };
+  return { model: getState().model, raw: (out.insights || []).length };
 }
 
 export async function ask(question) {
-  const { entries, chat, demo } = getState();
-  if (demo) {
-    const d = await loadDemo();
-    const hit = d.qa.find((q) => overlap(q.q, question) >= 0.3);
-    return hit ? hit.a
-      : 'Demo mode answers a fixed set of questions. Add a Gemini key above to ask anything '
-        + 'about your year and get an answer grounded in your own entries.';
-  }
+  requireKey();
+  const { entries, chat } = getState();
   return generate(P.askPrompt(entries, chat, question));
 }
 
-/** Crude term overlap - enough to route demo questions without pulling in a library. */
-function overlap(a, b) {
-  const t = (s) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) || []);
-  const A = t(a), B = t(b);
-  if (!A.size || !B.size) return 0;
-  let hits = 0;
-  A.forEach((w) => { if (B.has(w)) hits++; });
-  return hits / Math.min(A.size, B.size);
-}
-
 export async function challenge(insightId, objection) {
-  const { entries, insights, demo } = getState();
+  requireKey();
+  const { entries, insights } = getState();
   const target = insights.find((i) => i.id === insightId);
   if (!target) throw new Error('Insight not found.');
 
-  const revised = demo
-    ? demoRevision(target, objection)
-    : await generate(P.challengePrompt(entries, target, objection), P.challengeSchema);
+  const revised = await generate(P.challengePrompt(entries, target, objection), P.challengeSchema);
 
   const merged = {
     ...target,
@@ -106,44 +93,24 @@ export async function challenge(insightId, objection) {
   return merged;
 }
 
-function demoRevision(target, objection) {
-  return {
-    title: target.title,
-    detail: `${target.detail} Revised after your pushback: "${scrub(objection).slice(0, 180)}" — `
-      + 'you were there and the entries were not written for analysis, so this is now held as '
-      + 'one reading among several rather than a finding.',
-    confidence: target.confidence === 'high' ? 'medium' : 'low',
-    thinEvidence: 'You dispute this and the entries cannot settle it either way.',
-    evidenceIds: target.evidenceIds,
-    whatChanged: 'Downgraded: your first-hand account outweighs a pattern inferred from notes.',
-  };
-}
-
 export async function makePlan() {
-  const { entries, insights, demo } = getState();
+  requireKey();
+  const { entries, insights } = getState();
   if (!insights.length) throw new Error('Run the analysis first.');
-  const plan = demo ? (await loadDemo()).plan : await generate(P.planPrompt(entries, insights), P.planSchema);
+  const plan = await generate(P.planPrompt(entries, insights), P.planSchema);
   set({ plan });
   return plan;
 }
 
-/** The story is generated from public material only - privacy is enforced before the call. */
+/** The story is generated from public material only — privacy is enforced before the call. */
 export async function makeStory() {
-  const { entries, insights, demo } = getState();
+  requireKey();
+  const { entries, insights } = getState();
   const safeEntries = publicEntries(entries);
   const { kept } = shareableInsights(insights, entries);
   if (!safeEntries.length) throw new Error('Every entry is marked private — nothing to share.');
 
-  const text = demo
-    ? buildDemoStory(kept, (await loadDemo()).story)
-    : await generate(P.storyPrompt(safeEntries, kept));
-
-  const story = scrub(text);
+  const story = scrub(await generate(P.storyPrompt(safeEntries, kept)));
   set({ story });
   return story;
-}
-
-function buildDemoStory(kept, fallback) {
-  if (!kept.length) return 'Everything that shaped this year was marked private, so there is no story to tell publicly.';
-  return fallback;
 }

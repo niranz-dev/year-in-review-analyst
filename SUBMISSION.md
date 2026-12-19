@@ -19,8 +19,11 @@ model re-reason and records how its view moved; (6) a year-ahead plan capped by 
 the data actually shows; (7) a shareable story generated from public entries only, with a
 visible privacy audit.
 
-The deployed version loads a 35-entry sample year on open and falls back to a pre-computed
-analysis when no API key is present, so every screen is explorable without credentials.
+Every feature makes a real Gemini API call - there is no mock mode, cached response or
+hardcoded output anywhere in the repository. A 35-entry sample year ships as INPUT to analyse
+so all seven flows can be exercised immediately, but every insight, answer, plan and story is
+generated live. Paste a Gemini key in the header to run it; a free key takes thirty seconds at
+aistudio.google.com/apikey.
 21 unit tests ship with it at /tests/, and the deployed page scores 100 for Accessibility
 and 100 for Best Practices in Lighthouse.
 

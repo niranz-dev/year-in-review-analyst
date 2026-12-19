@@ -26,13 +26,22 @@
     <input id="apikey" type="password" autocomplete="off" spellcheck="false"
            placeholder="AIza… (kept in this tab only)" aria-describedby="keyhelp" />
     <button id="savekey" type="button">Use key</button>
-    <span id="keystate" class="pill pill-warn" role="status">Demo mode</span>
+    <span id="keystate" class="pill pill-warn" role="status">Not connected</span>
   </div>
 </header>
 <p id="keyhelp" class="keyhelp">
   Your key stays in this tab's session memory, is never written to disk and is never logged.
-  Without a key the app runs on a pre-computed analysis so every screen is still explorable.
 </p>
+
+<div id="keyGate" class="gate" role="region" aria-labelledby="gate-h">
+  <h2 id="gate-h">Connect Gemini to begin</h2>
+  <p>Nothing in this app is pre-computed. Every insight, answer, plan and story is produced by a
+     live Gemini call on the entries you load — so a key is required, and there is no canned
+     fallback standing in for one.</p>
+  <p class="gate-steps">Get a free key at
+     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>,
+     paste it in the field above, and press <b>Use key</b>. It takes about thirty seconds.</p>
+</div>
 
 <div class="tabs" role="tablist" aria-label="Workflow steps">
   <button class="tab" role="tab" id="tab-data"     data-tab="data"     aria-controls="panel-data"     aria-selected="true"  tabindex="0"  type="button">1 · Your year</button>

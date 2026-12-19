@@ -45,7 +45,7 @@ function clearDerivedViews() {
 
 async function loadSampleYear() {
   try {
-    const res = await fetch('data/demo-year.json');
+    const res = await fetch('data/sample-year.json');
     if (!res.ok) throw new Error(`sample data unavailable (${res.status})`);
     const { entries } = await res.json();
     reset();                       // also restarts entry numbering, keeping ids in step
@@ -101,14 +101,16 @@ U.$('#savekey').addEventListener('click', async (ev) => {
   try {
     const model = await verifyKey(key);
     if (model) {
-      set({ apiKey: key, model, demo: false });
-      pill.textContent = 'Live';
+      set({ apiKey: key, model });
+      pill.textContent = `Connected · ${model}`;
       pill.className = 'pill pill-ok';
       U.$('#engineName').textContent = model;
+      U.$('#keyGate').hidden = true;
     } else {
-      set({ apiKey: '', model: null, demo: true });
-      pill.textContent = 'Key rejected · demo mode';
+      set({ apiKey: '', model: null });
+      pill.textContent = 'Key rejected';
       pill.className = 'pill pill-warn';
+      U.$('#keyGate').hidden = false;
     }
   } finally {
     U.setBusy(ev.currentTarget, false, 'Use key');
@@ -138,15 +140,15 @@ U.$('#runAnalysis').addEventListener('click', async (ev) => {
   U.setBusy(btn, true);
   note('#analysisState', 'Gemini is reading your year…', { thinking: true });
   try {
-    const { live } = await A.analyseYear();
+    const { model, raw } = await A.analyseYear();
     U.renderEnergy();
     U.renderInsights({ onChallenge });
     U.renderAudit();
     const n = getState().insights.length;
     note('#analysisState', n === 0
-      ? 'No conclusion survived evidence checking — every citation was unverifiable, so nothing is shown.'
-      : live ? `Analysed from your entries — ${n} conclusions, each linked to the entries behind it.`
-             : 'Demo analysis — add a key for a live read of your own data.');
+      ? `${model} returned ${raw} conclusions but none survived evidence checking, so nothing is shown.`
+      : `${n} conclusions from ${model}, each verified against your entries`
+        + `${raw > n ? ` (${raw - n} discarded for unverifiable citations)` : ''}.`);
   } catch (err) {
     note('#analysisState', err.message, { error: true });
   } finally {

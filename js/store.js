@@ -14,7 +14,6 @@ const state = {
   chat: [],            // [{role,text}]
   plan: null,
   story: null,
-  demo: true,          // true until a usable key is supplied
 };
 
 export const getState = () => state;
