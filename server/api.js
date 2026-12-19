@@ -3,9 +3,18 @@ import { RequestError } from './validate.js';
 
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
+/** Answers are personal: never cached, never shown inside another page, never read by another site. */
+const SAFE_HEADERS = {
+  'Cache-Control': 'no-store',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+};
+
 const json = (status, body, headers = {}) => Response.json(body, {
   status,
-  headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
+  headers: { ...SAFE_HEADERS, ...headers },
 });
 
 async function readJson(request) {
@@ -21,30 +30,32 @@ async function readJson(request) {
   }
 }
 
-async function admit(request, { isAllowed }) {
+/** `kind` is 'task' or 'login', which have separate limits. */
+async function admit(request, { isAllowed }, kind) {
   if (request.method !== 'POST') throw new RequestError(405, 'Use POST.');
-  // Browsers label cross-site calls, so another website cannot spend this app's Gemini credit.
-  if (request.headers.get('sec-fetch-site') === 'cross-site') throw new RequestError(403, 'Cross-site requests are not allowed.');
+  // Browsers say where a call comes from, so no other website can spend this app's Gemini credit.
+  const from = request.headers.get('sec-fetch-site');
+  if (from && from !== 'same-origin') throw new RequestError(403, 'Only this site can use its API.');
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  if (!await isAllowed(address)) throw new RequestError(429, 'That is a lot of requests. Please wait a few minutes and try again.');
+  if (!await isAllowed(address, kind)) throw new RequestError(429, 'That is a lot of requests. Please wait a few minutes and try again.');
 }
 
 async function signIn(request, context) {
-  await admit(request, context);
+  await admit(request, context, 'login');
   const cookie = await context.sessions.start(await readJson(request));
   if (!cookie) throw new RequestError(401, 'That username or password is not right.');
   return json(200, {}, { 'Set-Cookie': cookie });
 }
 
 async function signOut(request, context) {
-  await admit(request, context);
+  await admit(request, context, 'task');
   return json(200, {}, { 'Set-Cookie': context.sessions.end() });
 }
 
 async function runTask(request, name, context) {
-  const { tasksFor, sessions } = context;
-  if (!Object.hasOwn(tasksFor(), name)) throw new RequestError(404, 'Not found.');
-  await admit(request, context);
+  const { taskNames, tasksFor, sessions } = context;
+  if (!taskNames.includes(name)) throw new RequestError(404, 'Not found.');
+  await admit(request, context, 'task');
   if (!await sessions.isValid(request)) throw new RequestError(401, 'Please sign in first.');
   const body = await readJson(request);
   let answeredBy;

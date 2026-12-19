@@ -13,7 +13,23 @@ function get(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 
-export const save = (state) => put(SESSIONS, JSON.stringify(state));
+const SAVE_DELAY_MS = 250;
+let unsaved = null;
+let timer;
+
+/** Write whatever is waiting. Also called when the page is hidden, so nothing is lost. */
+export function flush() {
+  clearTimeout(timer);
+  timer = undefined;
+  if (unsaved) put(SESSIONS, JSON.stringify(unsaved));
+  unsaved = null;
+}
+
+/** One action often changes the state several times, so those changes are written together. */
+export function save(state) {
+  unsaved = state;
+  timer ??= setTimeout(flush, SAVE_DELAY_MS);
+}
 
 export function load() {
   try {

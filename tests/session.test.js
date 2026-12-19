@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { handleApi } from '../server/api.js';
 import { createSessions } from '../server/session.js';
 
-const ACCOUNT = { username: 'judge', password: 'open sesame', secret: 'a test key' };
+const ACCOUNT = { username: 'judge', password: 'open sesame', secret: 'a test key that is long enough to use' };
 const DAY = 24 * 60 * 60 * 1000;
 
 const sessions = createSessions(ACCOUNT);
@@ -25,7 +25,7 @@ test('a wrong or missing login gets nothing', async () => {
 test('a missing, edited, expired or foreign cookie is refused', async () => {
   const cookie = await signIn();
   const laterExpiry = cookie.replace(/=(\d)/, (_, digit) => `=${Number(digit) + 1}`);
-  const otherServer = await signIn(createSessions({ ...ACCOUNT, secret: 'another key' }));
+  const otherServer = await signIn(createSessions({ ...ACCOUNT, secret: 'another test key that is also long enough' }));
   for (const bad of ['', 'yearlens_session=1.ff', laterExpiry, otherServer]) {
     assert.equal(await sessions.isValid(withCookie(bad)), false, bad);
   }
@@ -35,10 +35,11 @@ test('a missing, edited, expired or foreign cookie is refused', async () => {
 
 test('a server without a full login set up refuses to start', () => {
   assert.throws(() => createSessions({ ...ACCOUNT, password: '' }), /LOGIN_PASSWORD/);
+  assert.throws(() => createSessions({ ...ACCOUNT, secret: 'short' }), /at least 32/);
 });
 
 test('the API signs in, runs tasks only for signed-in visitors, and signs out', async () => {
-  const context = { sessions, isAllowed: async () => true, tasksFor: () => ({ echo: async () => ({ ok: true }) }) };
+  const context = { sessions, taskNames: ['echo'], isAllowed: async () => true, tasksFor: () => ({ echo: async () => ({ ok: true }) }) };
   const post = (name, body, cookie = '') => handleApi(new Request(`https://app.test/api/${name}`, {
     method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Cookie: cookie },
   }), context);

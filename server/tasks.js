@@ -8,6 +8,8 @@ import { resolveEvidence, splitEvidence, verifyInsight } from '../public/shared/
 import { publicEntries, scrub, splitByPrivacy } from '../public/shared/privacy.js';
 import { MONTHS } from '../public/shared/limits.js';
 
+export const TASK_NAMES = ['analyse', 'ask', 'challenge', 'plan', 'story'];
+
 const KINDS = ['pattern', 'turning-point', 'blind-spot'];
 
 /** Models write months as "Jan", "January 2026" or "2026-01"; the chart needs one form. */

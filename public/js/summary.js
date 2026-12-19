@@ -1,11 +1,13 @@
 /** Pure summaries of the timeline: how much is there, and how it is spread over the year. */
+import { oncePerList } from '../shared/once-per-list.js';
 
 const pad = (n) => String(n).padStart(2, '0');
+const monthOf = ({ date }) => date.slice(0, 7);
 
 export const SOURCE_COLOURS = 6;
 
 /** Entry counts for each source in order of first appearance, so a source keeps its colour. */
-export function sourcesOf(entries) {
+export const sourcesOf = oncePerList((entries) => {
   const sources = new Map();
   for (const { source } of entries) {
     const known = sources.get(source) ?? { slot: sources.size < SOURCE_COLOURS ? sources.size : 'other', count: 0 };
@@ -13,10 +15,13 @@ export function sourcesOf(entries) {
     sources.set(source, known);
   }
   return sources;
-}
+});
+
+/** The entries of each source, as a Map of name to entries. */
+export const entriesBySource = oncePerList((entries) => Map.groupBy(entries, (e) => e.source));
 
 /** Entry counts for each month from the first entry to the last, gaps included. At most 12. */
-export function coverage(entries) {
+export const coverage = oncePerList((entries) => {
   const counts = new Map();
   for (const { date } of entries) {
     const key = date.slice(0, 7);
@@ -32,16 +37,22 @@ export function coverage(entries) {
     const key = `${Math.floor(month / 12)}-${pad((month % 12) + 1)}`;
     return { key, count: counts.get(key) ?? 0 };
   });
-}
+});
 
 /** Entries under each month key, in order, so a month without any shows as a gap. */
-export const groupByMonth = (entries, monthKeys) => monthKeys.map((key) => ({ key, entries: entries.filter((e) => e.date.startsWith(key)) }));
+export function groupByMonth(entries, monthKeys) {
+  const months = Map.groupBy(entries, monthOf);
+  return monthKeys.map((key) => ({ key, entries: months.get(key) ?? [] }));
+}
+
+/** The part of a list that falls in the months on show, for lists that go back further than that. */
+export const within = (entries, monthKeys) => groupByMonth(entries, monthKeys).flatMap((month) => month.entries);
 
 /** Unbroken runs of months with entries, as {start, end, count}; end is exclusive. */
 export function monthRuns(entries, monthKeys) {
   const runs = [];
-  monthKeys.forEach((key, i) => {
-    const count = entries.filter((e) => e.date.startsWith(key)).length;
+  groupByMonth(entries, monthKeys).forEach(({ entries: found }, i) => {
+    const count = found.length;
     if (!count) return;
     const previous = runs.at(-1);
     if (previous?.end === i) {
@@ -71,7 +82,7 @@ const MIN_POINTS = 3;
  * Measures recorded at least three times, such as "Meetings: 19 a week". Values only join one
  * measure when source, name and unit all match, so minutes are never mixed with hours.
  */
-export function measures(entries) {
+export const measures = oncePerList((entries) => {
   const found = new Map();
   for (const { source, date, text } of entries) {
     for (const part of text.split(' | ')) {
@@ -92,7 +103,7 @@ export function measures(entries) {
       return [];
     })
     .sort((a, b) => b.points.length - a.points.length);
-}
+});
 
 /** The first two measures that can honestly share one axis: the same unit, such as "a week". */
 export function pairOnOneAxis(found) {
@@ -105,12 +116,9 @@ export function pairOnOneAxis(found) {
 
 /** Values combined by month, as {key, value}. */
 export function byMonth(points, combine) {
-  const months = new Map();
-  for (const { date, value } of points) {
-    const key = date.slice(0, 7);
-    months.set(key, [...(months.get(key) ?? []), value]);
-  }
-  return [...months].sort(([a], [b]) => a.localeCompare(b)).map(([key, values]) => ({ key, value: combine(values) }));
+  return [...Map.groupBy(points, monthOf)]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, group]) => ({ key, value: combine(group.map((point) => point.value)) }));
 }
 
 export const mean = (values) => values.reduce((total, v) => total + v, 0) / values.length;

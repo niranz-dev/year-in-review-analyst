@@ -5,6 +5,7 @@ import { createGemini, isConnected, MODELS } from '../server/gemini.js';
 import { RequestError } from '../server/validate.js';
 
 const context = {
+  taskNames: ['echo', 'refuse', 'crash'],
   status: async () => ({ connected: true, models: [] }),
   isAllowed: async (address) => address !== 'busy',
   sessions: { isValid: async (request) => request.headers.get('cookie') !== 'signed out' },
@@ -44,6 +45,7 @@ describe('API', () => {
     'an inherited property name': [() => post('/api/constructor'), 404],
     'the wrong method': [() => call('/api/echo'), 405],
     'a call from another website': [() => post('/api/echo', '{}', { 'Sec-Fetch-Site': 'cross-site' }), 403],
+    'a call from a sister site': [() => post('/api/echo', '{}', { 'Sec-Fetch-Site': 'same-site' }), 403],
     'a visitor who has not signed in': [() => post('/api/echo', '{}', { Cookie: 'signed out' }), 401],
     'a visitor over the rate limit': [() => post('/api/echo', '{}', { 'CF-Connecting-IP': 'busy' }), 429],
     'a body that is not JSON': [() => post('/api/echo', 'x', { 'Content-Type': 'text/plain' }), 415],

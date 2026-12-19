@@ -5,14 +5,17 @@ import * as ui from '../ui.js';
 
 const TOUR_DELAY_MS = 1300;   // lets the opening numbers settle first
 
+let tourTimer;
+
 /** Show the dashboard, and show a first-time visitor around. */
 export function enter() {
   ui.showApp();
   ui.animate(ui.openPanel());
-  if (!tourSeen()) setTimeout(ui.startTour, TOUR_DELAY_MS);
+  if (!tourSeen()) tourTimer = setTimeout(ui.startTour, TOUR_DELAY_MS);
 }
 
 function leave(message) {
+  clearTimeout(tourTimer);
   saveSignedIn(false);
   ui.showLogin(message);
 }

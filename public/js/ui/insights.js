@@ -122,7 +122,8 @@ function yearStrip(evidence) {
     el('div', 'cell-box', ...found.map((e) => el('i', `src-${sources.get(e.source).slot}`))),
     el('span', 'tick', monthName(key)[0]))));
   strip.setAttribute('role', 'img');
-  strip.setAttribute('aria-label', `Months with evidence: ${months.filter((m) => m.entries.length).map((m) => monthName(m.key)).join(', ')}.`);
+  const lit = months.filter((m) => m.entries.length).map((m) => monthName(m.key));
+  strip.setAttribute('aria-label', lit.length ? `Months with evidence: ${lit.join(', ')}.` : 'This evidence is older than the months shown.');
   return strip;
 }
 

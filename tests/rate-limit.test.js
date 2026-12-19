@@ -27,3 +27,17 @@ test('addresses in one IPv6 range count as the same visitor', () => {
   assert.equal(visitorFrom('2401:4900:1c2b:77aa:1::1'), visitorFrom('2401:4900:1c2b:77aa:9:8:7:6'));
   assert.notEqual(visitorFrom('203.0.113.9'), visitorFrom('203.0.113.10'));
 });
+
+test('password guesses run out sooner than questions do', () => {
+  const tries = (kind) => {
+    let times = [];
+    let allowed = 0;
+    for (let i = 0; i < 100; i += 1) {
+      const result = admit(times, 1000 + i, kind);
+      times = result.times;
+      if (result.allowed) allowed += 1;
+    }
+    return allowed;
+  };
+  assert.deepEqual([tries('login'), tries('task')], [15, 30]);
+});

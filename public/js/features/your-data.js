@@ -114,6 +114,7 @@ async function trySamples() {
 
 export function initYourData() {
   ui.initUpload({ onFiles: upload, onSamples: trySamples });
+  ui.onChartSizeChange(ui.renderOverview);
   $('#addPaste').addEventListener('click', addNote);
   $('#useDemo').addEventListener('click', () => switchTo('demo'));
   $('#useOwn').addEventListener('click', () => (getState('own').entries.length ? switchTo('own') : ui.openUpload()));

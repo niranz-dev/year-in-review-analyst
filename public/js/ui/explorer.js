@@ -3,7 +3,7 @@ import { $, counter, day, el } from './dom.js';
 import { format, lineChart, monthColumns, monthName } from './charts.js';
 import { animate } from './motion.js';
 import { getState } from '../store.js';
-import { byMonth, coverage, mean, measures, pairOnOneAxis, sourcesOf } from '../summary.js';
+import { byMonth, coverage, entriesBySource, mean, measures, pairOnOneAxis, sourcesOf, within } from '../summary.js';
 
 const LATEST = 4;
 const MAX_CHARTS = 3;
@@ -44,9 +44,10 @@ const latestPanel = (entries) => el('section', 'panel-inset', el('h4', null, 'La
 function draw() {
   const all = getState().entries;
   const sources = sourcesOf(all);
+  const bySource = entriesBySource(all);
   if (!sources.has(chosen)) {
     // Start on a source that has numbers to show, if there is one.
-    chosen = [...sources.keys()].find((name) => pairOnOneAxis(measures(all.filter((e) => e.source === name))).length)
+    chosen = [...sources.keys()].find((name) => pairOnOneAxis(measures(bySource.get(name))).length)
       ?? measures(all)[0]?.source ?? sources.keys().next().value;
   }
 
@@ -59,16 +60,17 @@ function draw() {
   }));
   if (!all.length) { $('#sourceView').replaceChildren(); return; }
 
-  const entries = all.filter((e) => e.source === chosen);
+  const entries = bySource.get(chosen);
   const { slot } = sources.get(chosen);
   const months = coverage(all).map((m) => m.key);
-  const found = measures(entries);
+  const charted = within(entries, months);   // a source can end before the months on show begin
+  const found = measures(charted);
   const pair = pairOnOneAxis(found);
   const single = found.filter((m) => !pair.includes(m)).slice(0, MAX_CHARTS);
   $('#sourceView').replaceChildren(
     ...(pair.length ? [pairPanel(pair, months)] : []),
     ...single.map((m) => measurePanel(m, months, slot)),
-    ...(found.length ? [] : [countPanel(entries, months, slot)]),
+    ...(found.length || !charted.length ? [] : [countPanel(charted, months, slot)]),
     latestPanel(entries));
 }
 

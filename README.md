@@ -44,7 +44,7 @@ public/          the page: HTML, CSS and small JavaScript modules, no framework 
 public/js/       app.js starts the page, features/ runs each part of it, ui/ draws it
 public/shared/   evidence, privacy and size rules, used by both the browser and the server
 server/          Cloudflare Worker: signs visitors in, checks each request, calls Gemini, checks the answer
-tests/           92 tests using Node's built-in test runner
+tests/           100 tests using Node's built-in test runner
 ```
 
 **Generative AI:** Google Gemini, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Gemini 3.6 Flash is the default. **GenAI powered** in the header shows the real state of the connection and lets anyone switch to Gemini 3.8 Flash or 3.5 Flash-Lite. If the chosen model is unavailable another takes over, and the page names the one that answered. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.

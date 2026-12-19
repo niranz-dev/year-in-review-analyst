@@ -3,6 +3,7 @@ export { $, el, note, setBusy, setText, showSkeleton } from './ui/dom.js';
 export { initTabs, openPanel, showTab } from './ui/tabs.js';
 export { initLogin, showApp, showLogin } from './ui/login.js';
 export { initTour, startTour } from './ui/tour.js';
+export { onChartSizeChange } from './ui/charts.js';
 export { animate } from './ui/motion.js';
 export { dismissWorking, initWorking, refreshWorking, startWorking } from './ui/working.js';
 export { initAi, renderAi } from './ui/ai.js';
