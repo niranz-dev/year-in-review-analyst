@@ -23,6 +23,12 @@ test('one entry is never enough for high confidence, even if cited twice', () =>
   assert.match(checked.thinEvidence, /single entry/);
 });
 
+test('any conclusion short of high confidence says why', () => {
+  const reason = (ids) => verifyInsight(insight(ids, { confidence: 'medium' }), [...entries, entry(4)]).thinEvidence;
+  assert.match(reason(['e001', 'e002']), /only 2 entries/);
+  assert.match(reason(['e001', 'e002', 'e003', 'e004']), /do not settle it/);
+});
+
 test('well-supported conclusions pass unchanged', () => {
   const checked = verifyInsight(insight(['e001', 'e002', 'e003']), entries);
   assert.deepEqual([checked.confidence, checked.thinEvidence], ['high', '']);

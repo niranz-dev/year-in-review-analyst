@@ -204,4 +204,5 @@ if (saved) {
   await loadSample();
 }
 
+$('#main').classList.remove('loading');
 engineName().then((name) => ui.setText('#engine', name), () => ui.setText('#engine', 'Gemini offline'));

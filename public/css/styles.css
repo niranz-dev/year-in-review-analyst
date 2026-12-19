@@ -72,6 +72,9 @@ textarea{display:block;margin:14px 0;resize:vertical;border-radius:18px}
 
 /* Page building blocks */
 main{display:grid;gap:var(--gap);padding:8px var(--pad) 24px}
+/* Hidden until the first draw, so nothing jumps while the timeline loads */
+.loading{min-height:100vh;visibility:hidden}
+.noscript{padding:24px var(--pad)}
 .panel{display:grid;gap:var(--gap);min-width:0}
 .panel:focus{outline:none}
 .card{min-width:0;padding:26px 28px;background:var(--card);border-radius:var(--r)}

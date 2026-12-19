@@ -9,6 +9,9 @@ export function resolveEvidence(ids, entries) {
   return [...new Set(ids ?? [])].map((id) => byId.get(id)).filter(Boolean);
 }
 
+/** The prompt asks for at least this many entries before a conclusion counts as well supported. */
+const ENTRIES_FOR_HIGH = 4;
+
 /** Lower the model's own confidence to what its surviving evidence can support. */
 function grade(claimed, real, invented) {
   if (invented > 0) return claimed === 'high' && real > 1 ? 'medium' : 'low';
@@ -16,11 +19,13 @@ function grade(claimed, real, invented) {
   return claimed;
 }
 
+/** Anything short of high confidence says why, even when the model gives no reason itself. */
 function caveat(insight, confidence, real, invented) {
   if (confidence === 'high') return '';
   if (insight.thinEvidence) return insight.thinEvidence;
   if (invented > 0) return 'Part of what was cited for this could not be found in your entries.';
-  return real === 1 ? 'This rests on a single entry.' : '';
+  if (real < ENTRIES_FOR_HIGH) return `This rests on only ${real === 1 ? 'a single entry' : `${real} entries`}.`;
+  return 'The entries point this way but do not settle it.';
 }
 
 /** Returns the insight with checked evidence, or null when nothing real supports it. */
