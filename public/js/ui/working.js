@@ -17,7 +17,8 @@ const line = (entry) => el('li', null, el('b', null, day(entry.date)), el('span'
 
 /** Move on to the next entry and the next second. */
 function step(job) {
-  setText('#workingTime', `${Math.round((performance.now() - job.started) / 1000)} seconds so far`);
+  const seconds = Math.round((performance.now() - job.started) / 1000);
+  setText('#workingTime', `${plural(seconds, 'second', 'seconds')} so far`);
   if (prefersStillness() || job.entries.length <= LINES) return;
   const list = $('#workingEntries');
   list.append(line(job.entries[job.next % job.entries.length]));
