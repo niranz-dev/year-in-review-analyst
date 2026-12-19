@@ -1,5 +1,5 @@
-/** Keeps the session in this browser, so a refresh does not lose it. The server stores nothing. */
-const KEY = 'year-in-review:v2';
+/** Keeps both sessions in this browser, so a refresh does not lose them. The server stores nothing. */
+const KEY = 'hindsight:v1';
 
 export function save(state) {
   // Storage can be full or blocked. The app still works for this visit, so that is not an error.
@@ -9,7 +9,7 @@ export function save(state) {
 export function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    return saved?.entries?.length ? saved : null;
+    return saved?.sessions?.demo && saved.sessions.own ? saved : null;
   } catch {
     return null;
   }

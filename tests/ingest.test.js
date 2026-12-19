@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { fromCsv, fromIcs, fromJson, fromText, ingestFile } from '../public/js/ingest.js';
+import { readFile, readdir } from 'node:fs/promises';
+import { fromCsv, fromIcs, fromJson, fromText, readFiles } from '../public/js/ingest.js';
 
 describe('CSV', () => {
   test('keeps commas and doubled quotes inside quoted fields', () => {
@@ -48,10 +49,26 @@ test('JSON keeps the private flag and finds the list inside an object', () => {
   assert.deepEqual([entry.date, entry.private], ['2026-06-25', true]);
 });
 
-describe('files that cannot be used are refused with a reason', () => {
-  const file = (name, content, size = content.length) => ({ name, size, text: async () => content });
-  test('unsupported type', () => assert.rejects(ingestFile(file('photo.png', 'x')), /not a supported type/));
-  test('too large', () => assert.rejects(ingestFile(file('a.csv', 'x', 3e6)), /larger than 2 MB/));
-  test('broken JSON', () => assert.rejects(ingestFile(file('a.json', '{oops')), /not valid JSON/));
-  test('nothing inside', () => assert.rejects(ingestFile(file('a.csv', 'date,note\n')), /no entries/));
+const file = (name, content, size = content.length) => ({ name, size, text: async () => content });
+
+test('a file that cannot be read is listed with the reason, and the others still count', async () => {
+  const { entries, skipped } = await readFiles([
+    file('good.csv', 'date,note\n2026-01-01,fine'),
+    file('photo.png', 'x'), file('big.csv', 'x', 3e6), file('broken.json', '{oops'), file('empty.csv', 'date,note\n'),
+  ]);
+  assert.equal(entries.length, 1);
+  assert.deepEqual(skipped.map((s) => [s.name, s.reason]), [
+    ['photo.png', 'this type is not supported'],
+    ['big.csv', 'it is larger than 2 MB'],
+    ['broken.json', 'it is not valid JSON'],
+    ['empty.csv', 'we found no entries in it'],
+  ]);
+});
+
+test('every sample file offered for download can be read back in, with all its dates', async () => {
+  const dir = new URL('../public/samples/', import.meta.url);
+  const names = (await readdir(dir)).filter((name) => !name.endsWith('.zip'));
+  const { entries, skipped } = await readFiles(await Promise.all(names.map(async (name) => file(name, await readFile(new URL(name, dir), 'utf8')))));
+  assert.deepEqual([names.length, entries.length, skipped.length], [4, 39, 0]);
+  assert.ok(entries.every((e) => !e.undated));
 });

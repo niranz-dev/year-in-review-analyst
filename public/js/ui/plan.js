@@ -2,6 +2,13 @@
 import { $, el, icon, setText } from './dom.js';
 import { citedEntries, getState } from '../store.js';
 import { evidenceChips } from './evidence.js';
+import { guideCards } from './guide.js';
+
+const GUIDE = [
+  { icon: 'calendar', title: 'What you can sustain', text: 'How many big pushes your own year shows you can carry at once.' },
+  { icon: 'flag', title: 'Three or four goals', text: 'Each with a first step for this week, milestones by quarter, and what is most likely to derail it.' },
+  { icon: 'cross', title: 'What to drop', text: 'Commitments to let go of on purpose, taken from what drained you.' },
+];
 
 /** "Q1: ship it" becomes a Q1 badge and its text; unlabelled milestones are numbered. */
 function milestone(text, index) {
@@ -31,5 +38,5 @@ export function renderPlan() {
     ...plan.goals.map(goalCard),
     el('section', 'card dark wide', el('div', 'card-head', el('h3', null, 'Deliberately not doing')),
       el('ul', 'dropping', ...plan.notDoing.map((text) => el('li', null, icon('cross'), text)))),
-  ] : []));
+  ] : guideCards(GUIDE)));
 }

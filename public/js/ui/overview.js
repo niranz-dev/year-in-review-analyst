@@ -1,51 +1,9 @@
-/** The Your year tab: headline counts, year map, monthly coverage and the timeline. */
-import { $, el, day, setText } from './dom.js';
-import { getState, togglePrivate } from '../store.js';
-import { coverage, monthRuns } from '../summary.js';
-import { renderRecords } from './records.js';
+/** The top of the Your year tab: headline counts, sources, monthly coverage and charts. */
+import { $, el, setText } from './dom.js';
+import { getState } from '../store.js';
+import { coverage, monthRuns, SOURCE_COLOURS, sourcesOf } from '../summary.js';
+import { renderExplorer } from './explorer.js';
 import { MONTHS } from '../../shared/limits.js';
-
-const SOURCE_COLOURS = 6;
-
-/** Counts per source in order of first appearance, so each source keeps its colour. */
-function sourcesOf(entries) {
-  const sources = new Map();
-  for (const { source } of entries) {
-    const known = sources.get(source) ?? { slot: sources.size < SOURCE_COLOURS ? sources.size : 'other', count: 0 };
-    known.count += 1;
-    sources.set(source, known);
-  }
-  return sources;
-}
-
-/** Records such as "Meetings: 19 | Focus blocks: 2" read better as separate facts. */
-function facts(text) {
-  const parts = text.split(/ [|·] /);
-  return parts.length > 1 ? parts.map((part) => el('span', 'fact', part)) : [text];
-}
-
-function entryRow(entry, slot, onPrivacyChange) {
-  const toggle = el('input', 'switch');
-  toggle.type = 'checkbox';
-  toggle.checked = entry.private;
-  toggle.setAttribute('aria-label', `Keep the ${entry.source} entry from ${day(entry.date)} private`);
-
-  const row = el('tr', entry.private ? 'is-private' : '',
-    el('td', 'when', day(entry.date)),
-    el('td', null, el('span', `tag src-${slot}`, entry.source)),
-    el('td', 'what', ...facts(entry.text)),
-    el('td', null, toggle));
-  row.dataset.id = entry.id;
-
-  // Update this row only: rebuilding the table would be O(n) and would lose keyboard focus.
-  toggle.addEventListener('change', () => {
-    togglePrivate(entry.id);
-    row.classList.toggle('is-private', toggle.checked);
-    renderStats();
-    onPrivacyChange();
-  });
-  return row;
-}
 
 function renderStats() {
   const { entries } = getState();
@@ -76,7 +34,7 @@ function renderCoverage(entries, months) {
 
   const thinnest = months.filter((m) => m.count === least).map((m) => monthName(m.key)).join(', ');
   setText('#coverageNote', !months.length ? 'Add entries to see which months are covered.'
-    : least >= most / 2 ? `Well covered: ${least === most ? most : `${least} to ${most}`} entries in every month.`
+    : least >= most / 2 ? `Well covered: ${least === most ? most : `${least} to ${most}`} entries in every month. More entries mean firmer conclusions.`
     : `Fewest in ${thinnest}, so expect more cautious conclusions there.`);
 }
 
@@ -101,13 +59,11 @@ function renderYearMap(entries, sources, months) {
     }));
 }
 
-export function renderEntries({ onPrivacyChange }) {
+export function renderOverview() {
   const { entries } = getState();
-  const sources = sourcesOf(entries);
   const months = coverage(entries);
-  $('#entryBody').replaceChildren(...entries.map((e) => entryRow(e, sources.get(e.source).slot, onPrivacyChange)));
   renderStats();
   renderCoverage(entries, months);
-  renderYearMap(entries, sources, months);
-  renderRecords(entries);
+  renderYearMap(entries, sourcesOf(entries), months);
+  renderExplorer();
 }

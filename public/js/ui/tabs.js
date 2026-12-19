@@ -1,7 +1,9 @@
 /** Tabs, following the WAI-ARIA pattern with a roving tabindex. */
 import { $ } from './dom.js';
 
-const TABS = ['data', 'insights', 'ask', 'plan', 'story'];
+const TABS = ['data', 'entries', 'insights', 'ask', 'plan', 'story'];
+
+let opened = () => {};
 
 export function showTab(name, { focus = false } = {}) {
   for (const tab of document.querySelectorAll('[role="tab"]')) {
@@ -12,6 +14,7 @@ export function showTab(name, { focus = false } = {}) {
     if (selected && focus) tab.focus();
   }
   for (const n of TABS) $(`#panel-${n}`).hidden = n !== name;
+  opened(name);
 }
 
 /** Left/Right cycle, Home/End jump - the behaviour a screen-reader user expects. */
@@ -28,7 +31,9 @@ function onKeydown(ev) {
   showTab(TABS[target], { focus: true });
 }
 
-export function initTabs() {
+/** `onOpen` hears which tab is now showing. */
+export function initTabs({ onOpen }) {
+  opened = onOpen;
   for (const tab of document.querySelectorAll('[role="tab"]')) {
     tab.addEventListener('click', () => showTab(tab.dataset.tab));
     tab.addEventListener('keydown', onKeydown);

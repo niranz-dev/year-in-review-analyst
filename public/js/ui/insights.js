@@ -2,6 +2,7 @@
 import { $, el, setText } from './dom.js';
 import { citedEntries, getState } from '../store.js';
 import { evidenceList, plural } from './evidence.js';
+import { guideCards } from './guide.js';
 
 const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -14,6 +15,12 @@ function renderInsightStats() {
   setText('#statThin', done ? insights.filter((i) => i.thinEvidence).length : '–');
   setText('#statRejected', done ? rejected : '–');
 }
+
+const GUIDE = [
+  { icon: 'spark', title: 'Patterns', text: 'What keeps repeating across the year, such as what tends to happen before a hard month.' },
+  { icon: 'flag', title: 'Turning points', text: 'The decisions and events after which the year changed direction.' },
+  { icon: 'alert', title: 'Blind spots', text: 'What your entries show that you may not have noticed yourself.' },
+];
 
 /* ---------------- energy chart ---------------- */
 
@@ -50,11 +57,8 @@ function energyTable(energy) {
 
 export function renderEnergy() {
   const { energy } = getState();
-  const body = $('#energyBody');
-  if (!energy.length) {
-    body.replaceChildren(el('p', 'empty', 'Run the analysis to see which months gave you energy and which took it.'));
-    return;
-  }
+  $('#energyCard').hidden = !energy.length;
+  if (!energy.length) return;
   const scores = energy.map((m) => m.score);
   const high = Math.max(...scores);
   const low = Math.min(...scores);
@@ -67,7 +71,7 @@ export function renderEnergy() {
   chart.setAttribute('aria-label', `Energy by month. Highest: ${best.map((m) => m.month).join(', ')}. `
     + `Lowest: ${hardest.map((m) => m.month).join(', ')}. The table below has every month.`);
 
-  body.replaceChildren(el('div', 'energy', chart,
+  $('#energyBody').replaceChildren(el('div', 'energy', chart,
     el('div', 'extremes', extreme('best', 'Highest energy', best), extreme('hardest', 'Lowest energy', hardest)),
     energyTable(energy)));
 }
@@ -112,8 +116,7 @@ function insightCard(insight, onChallenge) {
   const card = el('article', 'card',
     el('div', 'insight-top',
       el('span', `tag kind-${insight.kind}`, capital(insight.kind.replace('-', ' '))),
-      el('span', `conf ${insight.confidence}`, el('span', null, el('i'), el('i'), el('i')),
-        `${capital(insight.confidence)} confidence`)),
+      confidence(insight.confidence)),
     el('h4', null, insight.title),
     el('p', 'body', insight.detail),
     insight.thinEvidence ? el('p', 'callout', el('b', null, 'Thin evidence. '), insight.thinEvidence) : null,
@@ -132,7 +135,24 @@ function insightCard(insight, onChallenge) {
   return card;
 }
 
+const confidence = (level) => el('span', `conf ${level}`, el('span', null, el('i'), el('i'), el('i')), `${capital(level)} confidence`);
+
+/** The strongest conclusions, on the Overview. Each opens the Insights tab, where the proof is. */
+export function renderFindings({ onOpen }) {
+  const strength = { high: 0, medium: 1, low: 2 };
+  const top = [...getState().insights].sort((a, b) => strength[a.confidence] - strength[b.confidence]).slice(0, 3);
+  $('#findings').hidden = !top.length;
+  $('#findingList').replaceChildren(...top.map((insight) => {
+    const button = el('button', 'finding', el('span', `tag kind-${insight.kind}`, capital(insight.kind.replace('-', ' '))),
+      el('b', null, insight.title), confidence(insight.confidence));
+    button.type = 'button';
+    button.addEventListener('click', onOpen);
+    return el('li', null, button);
+  }));
+}
+
 export function renderInsights({ onChallenge }) {
-  $('#insightList').replaceChildren(...getState().insights.map((i) => insightCard(i, onChallenge)));
+  const { insights } = getState();
+  $('#insightList').replaceChildren(...(insights.length ? insights.map((i) => insightCard(i, onChallenge)) : guideCards(GUIDE)));
   renderInsightStats();
 }

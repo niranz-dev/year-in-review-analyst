@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { analyse, writeStory } from '../public/js/actions.js';
-import { addEntries, getState, reset, togglePrivate } from '../public/js/store.js';
+import { analyse, draftPlan, writeStory } from '../public/js/actions.js';
+import { addEntries, clearSession, getState, openSession, togglePrivate } from '../public/js/store.js';
 
 const realFetch = globalThis.fetch;
 let sent;
@@ -17,7 +17,14 @@ function serverReplies(body, during = () => {}) {
 
 const raw = (text, isPrivate = false) => ({ date: '2026-01-01', source: 's', text, private: isPrivate });
 
-beforeEach(() => { reset(); addEntries([raw('open'), raw('secret', true)]); });
+const ANALYSIS = { insights: [{ id: 'i1', evidenceIds: ['e001'] }], energy: [], rejected: 0 };
+
+beforeEach(() => {
+  clearSession('own');
+  clearSession('demo');
+  openSession('demo');
+  addEntries([raw('open'), raw('secret', true)]);
+});
 afterEach(() => { globalThis.fetch = realFetch; });
 
 test('private entries never leave the browser when the story is written', async () => {
@@ -34,7 +41,23 @@ test('a story is thrown away if an entry becomes private while it is being writt
 });
 
 test('results for an old timeline are not attached to a new one', async () => {
-  serverReplies({ insights: [{ evidenceIds: ['e001'] }], energy: [], rejected: 0 }, () => addEntries([raw('new')]));
+  serverReplies(ANALYSIS, () => addEntries([raw('new')]));
   await assert.rejects(analyse(), /entries changed/);
   assert.deepEqual(getState().insights, []);
+});
+
+test('a result lands in the session it was asked for, even after switching', async () => {
+  serverReplies(ANALYSIS, () => openSession('own'));
+  await analyse();
+  assert.deepEqual([getState('demo').insights.length, getState('own').insights.length], [1, 0]);
+});
+
+test('asking for a plan first runs one analysis, however many tabs want it', async () => {
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(url);
+    return Response.json(url.endsWith('plan') ? { goals: [], notDoing: [] } : ANALYSIS);
+  };
+  await Promise.all([analyse(), draftPlan()]);
+  assert.deepEqual(calls, ['/api/analyse', '/api/plan']);
 });

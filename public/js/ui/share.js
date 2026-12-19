@@ -24,7 +24,9 @@ function renderStory(story) {
   const [title, ...paragraphs] = story.trim().split(/\n+/);
   $('#storyOut').replaceChildren(...(story
     ? [el('h3', null, title.replace(/^[#*\s]+|[*\s]+$/g, '')), ...paragraphs.map((text) => el('p', null, text))]
-    : [el('p', 'empty', 'Your story appears here once you generate it.')]));
+    : [el('h3', null, 'Your story will appear here'),
+      el('p', null, 'About 150 words in your own voice: how the year opened, what turned, and where it landed.'),
+      el('p', null, 'Private entries, and any conclusion that relies on one, are removed before Gemini writes it.')]));
 }
 
 export function renderShare() {

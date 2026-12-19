@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { byMonth, chooseCharts, coverage, describe, measures, monthRuns, sum } from '../public/js/summary.js';
+import { byMonth, coverage, describe, mean, measures, monthRuns, pairOnOneAxis } from '../public/js/summary.js';
 
 const on = (...dates) => dates.map((date) => ({ date }));
 
@@ -44,15 +44,13 @@ test('spending written as negative is charted as positive', () => {
   assert.deepEqual(measures(monthly((n) => `Amount: -${n}`))[0].points.map((p) => p.value), [1, 2, 3]);
 });
 
-test('only measures of similar size share an axis', () => {
-  const { lines, bars } = chooseCharts(measures([
-    ...monthly((n) => `Meetings: ${n} | Focus: ${n} | Steps: ${n}0000`, 'calendar.csv'),
-    ...monthly((n) => `Spent: ${n}00`, 'bank.csv'),
-  ]));
-  assert.deepEqual([lines.map((l) => l.label), bars.label], [['Meetings', 'Focus'], 'Spent']);
+test('only measures with the same unit share an axis', () => {
+  const found = measures(monthly((n) => `Sleep: ${n} h | Meetings: ${n} a week | Focus: ${n} a week | Steps: ${n}000`));
+  assert.deepEqual(pairOnOneAxis(found).map((m) => m.label), ['Meetings', 'Focus']);
+  assert.deepEqual(pairOnOneAxis(measures(monthly((n) => `Hours: ${n} | Cost: ${n}00`))), []);
 });
 
-test('monthly totals add up values from the same month', () => {
-  const points = [{ date: '2026-02-01', value: 2 }, { date: '2026-01-09', value: 5 }, { date: '2026-02-20', value: 3 }];
-  assert.deepEqual(byMonth(points, sum), [{ key: '2026-01', value: 5 }, { key: '2026-02', value: 5 }]);
+test('values from the same month are averaged', () => {
+  const points = [{ date: '2026-02-01', value: 2 }, { date: '2026-01-09', value: 5 }, { date: '2026-02-20', value: 4 }];
+  assert.deepEqual(byMonth(points, mean), [{ key: '2026-01', value: 5 }, { key: '2026-02', value: 3 }]);
 });

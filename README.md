@@ -1,10 +1,13 @@
-# Year-in-Review Analyst
+# Hindsight
 
-An assistant that reads your year honestly. Bring journals, calendar exports, expense CSVs, project logs or retrospectives. Gemini finds the patterns, turning points and blind spots, and **every conclusion is checked against your own entries before you see it**.
+A Year-in-Review Analyst that reads your year honestly. Bring journals, calendar exports, expense CSVs, project logs or retrospectives. Gemini finds the patterns, turning points and blind spots, and **every conclusion is checked against your own entries before you see it**.
 
 **Live app:** https://year-in-review-analyst.wrk-niranjan.workers.dev
 
-No sign-in and no API key needed. A sample year is loaded so you can try everything straight away. Your own files replace it.
+No sign-in and no API key needed.
+
+- **Demo data** is already loaded. Open any tab and Gemini writes the result live, usually within ten seconds.
+- **Your data:** press **Upload**. The dialog shows how each kind of file should look, with sample files to download or try in one click. Your data is kept apart from the demo, and nothing goes to Gemini until you press the button.
 
 ## Chosen vertical
 
@@ -25,10 +28,10 @@ The rules live in [`public/shared/evidence.js`](public/shared/evidence.js) and [
 
 | The brief asks for | In the app | Code |
 |---|---|---|
-| Make sense of whatever the user brings | Reads TXT, Markdown, CSV, JSON and `.ics`, finds dates in many formats, and merges everything into one timeline. Repeated numbers in the records, such as meetings or spending, are charted automatically | `public/js/ingest.js`, `dates.js`, `summary.js` |
+| Make sense of whatever the user brings | Reads TXT, Markdown, CSV, JSON and `.ics`, finds dates in many formats, and merges everything into one timeline. Every source can be opened to see its numbers by month. The **Entries** tab lists what was read, what was not, and why | `public/js/ingest.js`, `dates.js`, `summary.js`, `ui/explorer.js`, `ui/entries.js` |
 | Patterns, turning points and blind spots | **Insights** tab, with a month-by-month energy chart | `server/tasks.js` → `analyse` |
 | Every insight tied to specific evidence | Each card quotes the dated entries behind it | `public/shared/evidence.js` |
-| A plain admission when evidence is thin | "Thin evidence" notes, a confidence meter and a count of rejected conclusions | `public/shared/evidence.js` |
+| A plain admission when evidence is thin | Anything below high confidence says why on the card, and the app counts the conclusions it rejected | `public/shared/evidence.js` |
 | Ask anything about the year | **Ask anything** tab. Follow-up questions work, and each answer lists the entries it used | `ask` |
 | Challenge or reshape conclusions | "I disagree with this" makes Gemini rethink, and the card records what changed | `challenge` |
 | A realistic plan for the year ahead | **Year ahead** tab: goals sized to the pace the data shows, what could derail them, and what to drop | `plan` |
@@ -38,7 +41,7 @@ The rules live in [`public/shared/evidence.js`](public/shared/evidence.js) and [
 public/          the page: HTML, CSS and small JavaScript modules, no framework and no build step
 public/shared/   evidence, privacy and size rules, used by both the browser and the server
 server/          Cloudflare Worker: checks each request, calls Gemini, checks the answer
-tests/           74 tests using Node's built-in test runner
+tests/           75 tests using Node's built-in test runner
 ```
 
 **Generative AI:** Google Gemini 3.6 Flash, with Gemini 3.8 Flash as backup, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.

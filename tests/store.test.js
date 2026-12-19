@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { addEntries, getState, reset, set, togglePrivate } from '../public/js/store.js';
+import { activeSession, addEntries, clearSession, getState, openSession, restore, set, togglePrivate } from '../public/js/store.js';
 
 const raw = (date) => ({ date, source: 's', text: 't', private: false });
 
-beforeEach(reset);
+beforeEach(() => { clearSession('demo'); clearSession('own'); openSession('demo'); });
 
 test('ids keep counting up, so existing citations stay correct', () => {
   addEntries([raw('2026-05-01')]);
@@ -12,12 +12,14 @@ test('ids keep counting up, so existing citations stay correct', () => {
   assert.deepEqual(getState().entries.map((e) => [e.id, e.date]), [['e002', '2026-01-01'], ['e001', '2026-05-01']]);
 });
 
-test('real entries replace the sample and everything drawn from it', () => {
-  addEntries([raw('2026-01-01'), raw('2026-02-01')], { sample: true });
-  set({ insights: [{ evidenceIds: ['e002'] }], story: 'about the sample' });
+test('the demo and the user\'s own data never mix, and switching keeps both', () => {
+  addEntries([raw('2026-01-01'), raw('2026-02-01')]);
+  set({ story: 'about the demo' });
+  openSession('own');
   addEntries([raw('2026-03-01')]);
-  const { entries, insights, story, sample } = getState();
-  assert.deepEqual([entries.length, insights.length, story, sample], [1, 0, '', false]);
+  assert.deepEqual([getState().entries.length, getState().story], [1, '']);
+  openSession('demo');
+  assert.deepEqual([getState().entries.length, getState().story], [2, 'about the demo']);
 });
 
 test('marking an entry private discards a story that may quote it', () => {
@@ -26,4 +28,9 @@ test('marking an entry private discards a story that may quote it', () => {
   togglePrivate('e001');
   assert.equal(getState().entries[0].private, true);
   assert.equal(getState().story, '');
+});
+
+test('a saved visit is restored, and an empty "own" session falls back to the demo', () => {
+  restore({ active: 'own', sessions: { demo: { entries: [{ id: 'e001' }] }, own: { entries: [] } } });
+  assert.deepEqual([activeSession(), getState().entries.length, getState().chat], ['demo', 1, []]);
 });

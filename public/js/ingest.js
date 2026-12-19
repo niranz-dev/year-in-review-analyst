@@ -54,7 +54,7 @@ export function fromCsv(raw, source) {
 
 export function fromJson(raw, source) {
   let data;
-  try { data = JSON.parse(raw); } catch { throw new Error(`${source} is not valid JSON`); }
+  try { data = JSON.parse(raw); } catch { throw new Error('it is not valid JSON'); }
   const list = [data, ...Object.values(data ?? {})].find(Array.isArray) ?? [data];
   return list.map((item) => {
     if (typeof item === 'string') return makeEntry({ date: findDate(item)?.iso, source, text: item });
@@ -108,11 +108,20 @@ export function fromText(raw, source) {
 
 const READERS = { txt: fromText, md: fromText, log: fromText, csv: fromCsv, json: fromJson, ics: fromIcs };
 
-export async function ingestFile(file) {
+async function readFile(file) {
   const read = READERS[file.name.split('.').pop().toLowerCase()];
-  if (!read) throw new Error(`${file.name} is not a supported type`);
-  if (file.size > LIMITS.maxFileBytes) throw new Error(`${file.name} is larger than 2 MB`);
+  if (!read) throw new Error('this type is not supported');
+  if (file.size > LIMITS.maxFileBytes) throw new Error('it is larger than 2 MB');
   const entries = read(await file.text(), file.name);
-  if (!entries.length) throw new Error(`${file.name} has no entries we could read`);
+  if (!entries.length) throw new Error('we found no entries in it');
   return entries;
+}
+
+/** Read several files. One bad file does not stop the others: it is returned with the reason. */
+export async function readFiles(files) {
+  const results = await Promise.allSettled(files.map(readFile));
+  return {
+    entries: results.flatMap((r) => r.value ?? []),
+    skipped: results.flatMap((r, i) => (r.reason ? [{ name: files[i].name, reason: r.reason.message }] : [])),
+  };
 }

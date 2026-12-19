@@ -1,15 +1,16 @@
-/** Two charts drawn from the numbers in the user's own records. Hidden when there are none. */
-import { $, el, svg } from './dom.js';
+/** Charts for the numbers in the user's own records, drawn as plain SVG and HTML. */
+import { el, svg } from './dom.js';
 import { MONTHS } from '../../shared/limits.js';
-import { byMonth, chooseCharts, coverage, mean, measures, sum } from '../summary.js';
+import { mean } from '../summary.js';
 
 const NUMBER = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
-const format = (value, unit = '') => `${NUMBER.format(value)}${unit && ` ${unit}`}`;
-const monthName = (key) => MONTHS[Number(key.slice(5, 7)) - 1];
+export const format = (value, unit = '') => `${NUMBER.format(value)}${unit && ` ${unit}`}`;
+export const monthName = (key) => MONTHS[Number(key.slice(5, 7)) - 1];
 
-const WIDTH = 460;
-const HEIGHT = 210;
-const EDGE = { top: 34, right: 18, bottom: 28, left: 34 };
+// Drawn close to its real size, so the labels stay readable on a phone.
+const WIDTH = window.innerWidth < 760 ? 340 : 720;
+const HEIGHT = window.innerWidth < 760 ? 210 : 270;
+const EDGE = { top: 38, right: 18, bottom: 30, left: 34 };
 
 /** Three even steps up to a round number at or above the highest value. */
 function axisSteps(highest) {
@@ -28,14 +29,15 @@ const smoothPath = (dots) => dots.map(([x, y], i) => {
 }).join('');
 
 function bubble(x, y, text) {
-  const width = text.length * 7 + 20;
+  const width = text.length * 7.4 + 22;
   const left = Math.min(Math.max(x - width / 2, 0), WIDTH - width);
   return svg('g', { class: 'bubble' },
     svg('rect', { x: left, y: y - 34, width, height: 24, rx: 8 }),
     svg('text', { x: left + width / 2, y: y - 18, 'text-anchor': 'middle' }, text));
 }
 
-function lineChart(lines, months) {
+/** `lines` are {label, unit, values: [{key, value}]} sharing one unit; `months` sets the x axis. */
+export function lineChart(lines, months) {
   const steps = axisSteps(Math.max(...lines.flatMap((l) => l.values.map((v) => v.value))));
   const x = (i) => EDGE.left + (i * (WIDTH - EDGE.left - EDGE.right)) / Math.max(months.length - 1, 1);
   const y = (value) => HEIGHT - EDGE.bottom - (value / steps.at(-1)) * (HEIGHT - EDGE.top - EDGE.bottom);
@@ -70,55 +72,21 @@ function lineChart(lines, months) {
     ...grid, ...labels, ...paths, callout, ...targets);
 }
 
-function change(values) {
-  const [before, latest] = values.slice(-2).map((v) => v.value);
-  if (!before || latest === undefined || latest === before) return null;
-  const percent = Math.round(((latest - before) / before) * 100);
-  return el('span', 'change', `${percent >= 0 ? '▲' : '▼'} ${Math.abs(percent)}% on ${monthName(values.at(-2).key)}`);
-}
-
-function drawLines(measuresToDraw) {
-  const lines = measuresToDraw.map((m) => ({ ...m, values: byMonth(m.points, mean) }));
-  const months = coverage(lines.flatMap((l) => l.points)).map((m) => m.key);
-  for (const l of lines) l.values = l.values.filter((v) => months.includes(v.key));
-  const [first] = lines;
-  $('#linesCard').replaceChildren(
-    el('h3', null, lines.map((l, i) => (i ? l.label.toLowerCase() : l.label)).join(' and ')),
-    el('p', 'headline', el('strong', null, format(first.values.at(-1).value)),
-      `${first.label.toLowerCase()} in ${monthName(first.values.at(-1).key)}`, change(first.values)),
-    lineChart(lines, months),
-    el('ul', 'legend', ...lines.map((l, i) => el('li', `key-${i}`, `${l.label} `,
-      el('b', null, `avg ${format(mean(l.values.map((v) => v.value)), l.unit)}`)))));
-}
-
-function drawBars(measure) {
-  const totals = new Map(byMonth(measure.points, sum).map((v) => [v.key, v.value]));
-  const months = coverage(measure.points).map((m) => m.key);
-  const highest = Math.max(...months.map((key) => totals.get(key) ?? 0));
+/** One column for each month, with the highest picked out. `values` is a Map of month to number. */
+export function monthColumns(label, values, months, { unit = '', slot = 0 } = {}) {
+  const highest = Math.max(...months.map((key) => values.get(key) ?? 0));
+  const top = months.find((key) => values.get(key) === highest);
   const columns = months.map((key) => {
-    const value = totals.get(key) ?? 0;
+    const value = values.get(key) ?? 0;
     const bar = el('i');
     bar.style.height = `${highest ? (value / highest) * 100 : 0}%`;
-    return el('div', value === highest ? 'col peak' : 'col',
-      el('span', 'tip', `${monthName(key)}: ${format(value, measure.unit)}`),
+    return el('div', key === top ? 'col peak' : 'col',
+      el('span', 'tip', `${monthName(key)}: ${format(value, unit)}`),
       el('div', 'track', bar),
-      el('span', 'tick', monthName(key)));
+      el('span', 'tick', months.length > 8 ? monthName(key)[0] : monthName(key)));
   });
-  const top = monthName(months.find((key) => totals.get(key) === highest));
-  const bars = el('div', 'bars warm', ...columns);
-  bars.setAttribute('role', 'img');
-  bars.setAttribute('aria-label', `${measure.label} by month. Highest in ${top}.`);
-  $('#barsCard').replaceChildren(
-    el('h3', null, measure.label),
-    el('p', 'headline', el('strong', null, format(sum([...totals.values()]), measure.unit)), 'in total',
-      el('span', 'change', `Peak in ${top}`)),
-    bars);
-}
-
-export function renderRecords(entries) {
-  const { lines, bars } = chooseCharts(measures(entries));
-  $('#records').hidden = !lines.length;
-  $('#barsCard').hidden = !bars;
-  if (lines.length) drawLines(lines);
-  if (bars) drawBars(bars);
+  const chart = el('div', `bars by-source src-${slot}`, ...columns);
+  chart.setAttribute('role', 'img');
+  chart.setAttribute('aria-label', `${label} by month. Highest in ${monthName(top)}, at ${format(highest, unit)}.`);
+  return { chart, top, highest };
 }

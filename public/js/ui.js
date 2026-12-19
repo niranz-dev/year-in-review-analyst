@@ -1,8 +1,11 @@
 /** Everything that touches the page, behind one import. */
 export { $, el, labelOf, note, setBusy, setText, showSkeleton } from './ui/dom.js';
 export { initTabs, showTab } from './ui/tabs.js';
-export { renderEntries } from './ui/timeline.js';
-export { renderEnergy, renderInsights } from './ui/insights.js';
+export { renderSource } from './ui/source.js';
+export { closeUpload, initUpload, openUpload, showUploadError } from './ui/upload.js';
+export { renderOverview } from './ui/overview.js';
+export { renderEntries } from './ui/entries.js';
+export { renderEnergy, renderFindings, renderInsights } from './ui/insights.js';
 export { failPending, renderChat, showPending } from './ui/chat.js';
 export { renderPlan } from './ui/plan.js';
 export { renderShare } from './ui/share.js';

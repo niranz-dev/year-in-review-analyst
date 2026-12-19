@@ -1,15 +1,16 @@
 /** Wiring: page events in, actions out, then redraw from state. */
 import * as actions from './actions.js';
 import { engineName } from './api.js';
-import { fromJson, fromText, ingestFile } from './ingest.js';
+import { fromJson, fromText, readFiles } from './ingest.js';
 import { load, save } from './persistence.js';
-import { addEntries, getState, reset, restore, watch } from './store.js';
+import { activeSession, addEntries, clearSession, getState, openSession, restore, set, watch } from './store.js';
 import { describe } from './summary.js';
 import * as ui from './ui.js';
 import { LIMITS } from '../shared/limits.js';
 
 const { $ } = ui;
 
+const SAMPLES = ['journal.md', 'invoices.csv', 'calendar.ics', 'retrospectives.json'];
 const QUESTIONS = [
   'Which months drained me most, and why?',
   'What was my best month?',
@@ -20,6 +21,7 @@ const QUESTIONS = [
 /* ---------- drawing ---------- */
 
 function drawResults() {
+  ui.renderFindings({ onOpen: () => ui.showTab('insights', { focus: true }) });
   ui.renderEnergy();
   ui.renderInsights({ onChallenge: challenge });
   ui.renderPlan();
@@ -28,83 +30,92 @@ function drawResults() {
 }
 
 function drawAll(message = '', options = {}) {
-  ui.renderEntries({ onPrivacyChange: () => { ui.renderShare(); ui.renderSteps(); } });
+  ui.renderSource();
+  ui.renderOverview();
+  ui.renderEntries({ onPrivacyChange: () => { ui.renderOverview(); ui.renderShare(); ui.renderSteps(); } });
   drawResults();
   ui.renderChat();
+  for (const status of ['#analysisStatus', '#planStatus', '#storyStatus']) ui.note(status, '');
   ui.note('#entryStatus', message, options);
+}
+
+function switchTo(session, message) {
+  openSession(session);
+  drawAll(message);
 }
 
 /** Run one Gemini task from a button: show progress, then the result or the reason it failed. */
 async function run(task, { button, status, working, done = '', skeleton }) {
+  const session = activeSession();
+  const note = (...args) => { if (activeSession() === session) ui.note(status, ...args); };
+  if (button.disabled) return;
   const label = ui.labelOf(button);
+  const started = performance.now();
   ui.setBusy(button, true);
-  ui.note(status, working, { thinking: true });
+  note(working, { thinking: true });
   if (skeleton) ui.showSkeleton(skeleton, 4);
   try {
     await task();
-    ui.note(status, done);
+    note(`Written live by Gemini in ${((performance.now() - started) / 1000).toFixed(1)} seconds. ${done}`);
   } catch (err) {
-    ui.note(status, err.message, { error: true });
+    note(err.message, { error: true });
   } finally {
     ui.setBusy(button, false, label);
     drawResults();
   }
 }
 
-/* ---------- Your year ---------- */
+/* ---------- demo data and your data ---------- */
 
-const SAMPLE_NOTE = 'You are viewing a sample year. Add your own files or notes and they replace it.';
-
-async function loadSample() {
-  try {
-    const res = await fetch('data/sample-year.json');
-    addEntries(fromJson(await res.text(), 'sample'), { sample: true });
-    drawAll(SAMPLE_NOTE);
-  } catch {
-    drawAll('The sample year could not be loaded. You can still add your own files.', { error: true });
-  }
+async function loadDemo() {
+  if (getState('demo').entries.length) return;
+  const res = await fetch('data/demo-year.json');
+  addEntries(fromJson(await res.text(), 'Demo'), 'demo');
 }
 
-function addOwn(entries, problems = []) {
-  const count = entries.length ? addEntries(entries) : 0;
+$('#useDemo').addEventListener('click', () => switchTo('demo'));
+$('#useOwn').addEventListener('click', () => (getState('own').entries.length ? switchTo('own') : ui.openUpload()));
+$('#clearOwn').addEventListener('click', () => {
+  clearSession('own');
+  switchTo('demo', 'Your data was removed from this browser. Showing the demo again.');
+});
+
+/** Uploads and notes always go to "Your data". The demo is never changed. */
+function addOwn(entries, skipped = []) {
+  openSession('own');
+  const count = addEntries(entries);
+  set({ skipped });
   const undated = entries.filter((e) => e.undated).length;
   const messages = [
-    count && `Added ${count} ${count === 1 ? 'entry' : 'entries'}. ${describe(getState().entries)}`,
+    `Read ${count} ${count === 1 ? 'entry' : 'entries'}. ${describe(getState().entries)}`,
+    count < entries.length && `Only the first ${LIMITS.maxEntries} entries are kept.`,
     undated && `${undated} had no date and ${undated === 1 ? 'is' : 'are'} placed at 1 July.`,
-    problems.length && `Skipped: ${problems.join('; ')}.`,
-    count && 'Now press Analyse my year.',
+    skipped.length && `${skipped.length} ${skipped.length === 1 ? 'file' : 'files'} could not be read: see the Entries tab.`,
+    'Next, press Analyse my year.',
   ];
-  drawAll(messages.filter(Boolean).join(' '), { error: problems.length > 0 });
-}
-
-/** The header button works from any tab, so the result is always shown on Your year. */
-$('#uploadData').addEventListener('click', () => $('#fileInput').click());
-
-$('#fileInput').addEventListener('change', async ({ target }) => {
-  const files = [...target.files].slice(0, LIMITS.maxFiles);
-  const results = await Promise.allSettled(files.map(ingestFile));
-  target.value = '';
-  addOwn(
-    results.flatMap((r) => r.value ?? []),
-    results.flatMap((r) => (r.reason ? [r.reason.message] : [])),
-  );
+  ui.closeUpload();
+  drawAll(messages.filter(Boolean).join(' '));
   ui.showTab('data');
   window.scrollTo({ top: 0 });
-});
+}
+
+async function upload(files) {
+  const { entries, skipped } = await readFiles(files.slice(0, LIMITS.maxFiles));
+  if (entries.length) addOwn(entries, skipped);
+  else ui.showUploadError(skipped.map(({ name, reason }) => `${name}: ${reason}.`).join(' '));
+}
+
+async function trySamples() {
+  const files = await Promise.all(SAMPLES.map(async (name) => new File([await (await fetch(`samples/${name}`)).blob()], name)));
+  await upload(files);
+}
 
 $('#addPaste').addEventListener('click', () => {
   const box = $('#pasteBox');
-  const entries = fromText(box.value.slice(0, LIMITS.maxPasteChars), 'notes');
+  const entries = fromText(box.value.slice(0, LIMITS.maxPasteChars), 'Your notes');
   if (!entries.length) { box.focus(); return; }
   box.value = '';
   addOwn(entries);
-});
-
-$('#loadSample').addEventListener('click', loadSample);
-
-$('#clearAll').addEventListener('click', () => {
-  reset();
-  drawAll('Cleared. Add files or notes to start.');
 });
 
 /* ---------- Insights ---------- */
@@ -112,23 +123,25 @@ $('#clearAll').addEventListener('click', () => {
 const analyse = () => run(actions.analyse, {
   button: $('#runAnalysis'),
   status: '#analysisStatus',
-  working: 'Gemini is reading your year. This usually takes about ten seconds.',
-  done: 'Every entry cited below was found in your timeline.',
+  working: 'Gemini is reading every entry. This usually takes about ten seconds.',
+  done: 'Every entry listed below was matched to the data.',
   skeleton: '#insightList',
 });
 
 $('#runAnalysis').addEventListener('click', analyse);
 
+$('#allFindings').addEventListener('click', () => ui.showTab('insights', { focus: true }));
+
 $('#goInsights').addEventListener('click', () => {
   ui.showTab('insights', { focus: true });
-  if (!getState().insights.length) analyse();
+  if (!getState().insights.length) analyse();   // does nothing if the tab already started it
 });
 
 async function challenge(insight, objection) {
-  ui.note('#analysisStatus', 'Gemini is rethinking that conclusion.', { thinking: true });
+  ui.note('#analysisStatus', 'Gemini is reconsidering that conclusion.', { thinking: true });
   try {
     await actions.challenge(insight, objection);
-    ui.note('#analysisStatus', 'Conclusion revised. The card shows what changed.');
+    ui.note('#analysisStatus', 'Conclusion reconsidered. The card shows what changed.');
   } catch (err) {
     ui.note('#analysisStatus', err.message, { error: true });
   }
@@ -172,23 +185,28 @@ $('#questions').append(...QUESTIONS.map((question) => {
 
 /* ---------- Year ahead and Share ---------- */
 
-$('#buildPlan').addEventListener('click', () => run(actions.draftPlan, {
+const draftPlan = () => run(actions.draftPlan, {
   button: $('#buildPlan'),
   status: '#planStatus',
-  working: 'Gemini is drafting your plan.',
+  working: getState().insights.length ? 'Gemini is drafting your plan.' : 'Gemini is analysing your year first, then drafting the plan.',
+  done: 'It is limited to the pace these entries show.',
   skeleton: '#planOut',
-}));
+});
 
-$('#buildStory').addEventListener('click', () => run(actions.writeStory, {
+$('#buildPlan').addEventListener('click', draftPlan);
+
+const writeStory = () => run(actions.writeStory, {
   button: $('#buildStory'),
   status: '#storyStatus',
   working: 'Gemini is writing from your public entries.',
-  done: 'Read it through before you share it.',
-}));
+  done: 'Please read it through before you share it.',
+});
+
+$('#buildStory').addEventListener('click', writeStory);
 
 $('#copyStory').addEventListener('click', async () => {
   const { story } = getState();
-  if (!story) { ui.note('#storyStatus', 'Generate the story first.', { error: true }); return; }
+  if (!story) { ui.note('#storyStatus', 'Write the story first, then copy it.', { error: true }); return; }
   try {
     await navigator.clipboard.writeText(story);
     ui.note('#storyStatus', 'Copied.');
@@ -199,16 +217,33 @@ $('#copyStory').addEventListener('click', async () => {
 
 /* ---------- start ---------- */
 
-ui.initTabs();
-watch(save);
-
-const saved = load();
-if (saved) {
-  restore(saved);
-  drawAll(saved.sample ? SAMPLE_NOTE : 'Picked up where you left off.');
-} else {
-  await loadSample();
+/**
+ * In the demo, opening a tab produces its result straight away. With the user's own data,
+ * nothing is sent to Gemini until they press the button.
+ */
+function onTabOpen(tab) {
+  const { insights, plan, story } = getState();
+  const waiting = {
+    insights: !insights.length && { start: analyse, status: '#analysisStatus', button: 'Analyse my year' },
+    plan: !plan && { start: draftPlan, status: '#planStatus', button: 'Draft my plan' },
+    story: !story && { start: writeStory, status: '#storyStatus', button: 'Write my story' },
+  }[tab];
+  if (!waiting) return;
+  if (activeSession() === 'demo') waiting.start();
+  else if (!$(waiting.status).textContent) ui.note(waiting.status, `Press "${waiting.button}" when you are ready. Nothing is sent to Gemini until then.`);
 }
 
+ui.initTabs({ onOpen: onTabOpen });
+ui.initUpload({ onFiles: upload, onSamples: trySamples });
+
+const saved = load();
+if (saved) restore(saved);
+watch(save);
+try {
+  await loadDemo();
+  drawAll();
+} catch {
+  drawAll('The demo data could not be loaded. You can still upload your own files.', { error: true });
+}
 $('#main').classList.remove('loading');
 engineName().then((name) => ui.setText('#engine', name), () => ui.setText('#engine', 'Gemini offline'));

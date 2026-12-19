@@ -1,5 +1,5 @@
 /** The Ask anything tab. */
-import { $, el } from './dom.js';
+import { $, el, icon } from './dom.js';
 import { evidenceChips } from './evidence.js';
 import { citedEntries, getState } from '../store.js';
 
@@ -11,13 +11,19 @@ function answer({ text, evidenceIds }) {
 }
 
 export function renderChat() {
-  $('#chatLog').replaceChildren(...getState().chat.map((m) => (m.role === 'user' ? el('div', 'msg user', m.text) : answer(m))));
+  const { chat } = getState();
+  if (!chat.length) {
+    $('#chatLog').replaceChildren(el('div', 'chat-empty', icon('chat'), el('p', null, 'Pick a question above or type your own. Follow-up questions work too.')));
+    return;
+  }
+  $('#chatLog').replaceChildren(...chat.map((m) => (m.role === 'user' ? el('div', 'msg user', m.text) : answer(m))));
   $('#chatLog').lastElementChild?.scrollIntoView({ block: 'nearest' });
 }
 
 /** Show the question at once, with a placeholder where the answer will go. */
 export function showPending(question) {
   const pending = el('div', 'msg bot thinking', 'Gemini is reading your entries…');
+  if (!getState().chat.length) $('#chatLog').replaceChildren();
   $('#chatLog').append(el('div', 'msg user', question), pending);
   pending.scrollIntoView({ block: 'nearest' });
   return pending;

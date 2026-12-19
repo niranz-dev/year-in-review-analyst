@@ -4,14 +4,16 @@ import { getState } from '../store.js';
 import { showTab } from './tabs.js';
 
 const STEPS = [
-  { icon: 'list', title: 'Load your year', tab: 'data', todo: 'Upload files or add notes',
+  { icon: 'list', title: 'Load a year', tab: 'data', todo: 'Upload files or use the demo',
     done: (s) => s.entries.length && `${s.entries.length} entries ready` },
-  { icon: 'spark', title: 'Find the patterns', tab: 'insights', todo: 'Analyse your year',
+  { icon: 'lock', title: 'Check the entries', tab: 'entries', todo: 'See what was read, mark any private',
+    done: (s) => s.entries.some((e) => e.private) && `${s.entries.filter((e) => e.private).length} marked private` },
+  { icon: 'spark', title: 'See the insights', tab: 'insights', todo: 'Patterns, turning points, blind spots',
     done: (s) => s.insights.length && `${s.insights.length} conclusions` },
-  { icon: 'chat', title: 'Ask a question', tab: 'ask', todo: 'Anything about your year',
+  { icon: 'chat', title: 'Ask a question', tab: 'ask', todo: 'Anything about the year',
     done: (s) => s.chat.length && `${s.chat.length / 2} answered` },
-  { icon: 'flag', title: 'Plan next year', tab: 'plan', todo: 'Draft your goals', done: (s) => s.plan && `${s.plan.goals.length} goals` },
-  { icon: 'share', title: 'Write your story', tab: 'story', todo: 'Create a version to share', done: (s) => s.story && 'Ready to share' },
+  { icon: 'flag', title: 'Plan next year', tab: 'plan', todo: 'Realistic goals from the insights', done: (s) => s.plan && `${s.plan.goals.length} goals` },
+  { icon: 'share', title: 'Write the story', tab: 'story', todo: 'A version that is safe to share', done: (s) => s.story && 'Ready to share' },
 ];
 
 function stepItem(step, result) {

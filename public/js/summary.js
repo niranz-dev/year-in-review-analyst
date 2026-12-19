@@ -2,6 +2,19 @@
 
 const pad = (n) => String(n).padStart(2, '0');
 
+export const SOURCE_COLOURS = 6;
+
+/** Entry counts for each source in order of first appearance, so a source keeps its colour. */
+export function sourcesOf(entries) {
+  const sources = new Map();
+  for (const { source } of entries) {
+    const known = sources.get(source) ?? { slot: sources.size < SOURCE_COLOURS ? sources.size : 'other', count: 0 };
+    known.count += 1;
+    sources.set(source, known);
+  }
+  return sources;
+}
+
 /** Entry counts for each month from the first entry to the last, gaps included. At most 12. */
 export function coverage(entries) {
   const counts = new Map();
@@ -78,23 +91,13 @@ export function measures(entries) {
     .sort((a, b) => b.points.length - a.points.length);
 }
 
-const peak = ({ points }) => Math.max(...points.map((p) => p.value));
-
-/** Lines only share an axis when neither would be flattened by the other. */
-const MAX_AXIS_RATIO = 12;
-
-/** Choose what to draw: up to two measures that can share an axis, then one from elsewhere. */
-export function chooseCharts(found) {
-  const [first] = found;
-  if (!first) return { lines: [], bars: null };
-  const sharesAxis = (other) => {
-    const ratio = peak(first) / peak(other);
-    return ratio <= MAX_AXIS_RATIO && ratio >= 1 / MAX_AXIS_RATIO;
-  };
-  const second = found.find((m) => m !== first && m.source === first.source && sharesAxis(m));
-  const lines = second ? [first, second] : [first];
-  const bars = found.find((m) => m.source !== first.source) ?? found.find((m) => !lines.includes(m)) ?? null;
-  return { lines, bars };
+/** The first two measures that can honestly share one axis: the same unit, such as "a week". */
+export function pairOnOneAxis(found) {
+  for (const first of found) {
+    const second = found.find((m) => m !== first && m.unit && m.unit === first.unit);
+    if (second) return [first, second];
+  }
+  return [];
 }
 
 /** Values combined by month, as {key, value}. */
@@ -107,5 +110,4 @@ export function byMonth(points, combine) {
   return [...months].sort(([a], [b]) => a.localeCompare(b)).map(([key, values]) => ({ key, value: combine(values) }));
 }
 
-export const sum = (values) => values.reduce((total, v) => total + v, 0);
-export const mean = (values) => sum(values) / values.length;
+export const mean = (values) => values.reduce((total, v) => total + v, 0) / values.length;
