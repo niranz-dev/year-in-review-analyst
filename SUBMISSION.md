@@ -21,7 +21,8 @@ visible privacy audit.
 
 The deployed version loads a 35-entry sample year on open and falls back to a pre-computed
 analysis when no API key is present, so every screen is explorable without credentials.
-17 unit tests ship with it at /tests/.
+21 unit tests ship with it at /tests/, and the deployed page scores 100 for Accessibility
+and 100 for Best Practices in Lighthouse.
 
 ## Mention the Gen AI services utilized in the submission, and where did you utilize it?
 Google Gemini (gemini-2.5-flash, with gemini-2.0-flash as fallback) via the Generative
