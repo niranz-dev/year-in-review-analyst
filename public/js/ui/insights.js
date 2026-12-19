@@ -123,7 +123,7 @@ function insightCard(insight, onChallenge) {
     el('p', 'label', `Based on ${plural(evidence.length, 'entry', 'entries')}`),
     evidenceList(evidence),
     ...insight.revisions.map((r) => el('p', 'callout good',
-      el('b', null, 'Revised. '), `You said “${r.objection}”. ${r.whatChanged}`)),
+      el('b', null, 'Revised. '), `You said “${r.objection.replace(/[.\s]+$/, '')}”. ${r.whatChanged}`)),
     el('div', 'card-actions', challenge));
 
   challenge.addEventListener('click', () => {
