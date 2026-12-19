@@ -53,6 +53,7 @@ function show(index) {
   setText('#tourText', text);
   setText('#tourNext', stop === STOPS.length - 1 ? 'Start exploring' : 'Next');
   $('#tourBack').hidden = stop === 0;
+  $('#tourSkip').hidden = stop === STOPS.length - 1;
   $('#tourDots').replaceChildren(...STOPS.map((_, i) => el('i', i <= stop ? 'seen' : null)));
   $(at).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   place();

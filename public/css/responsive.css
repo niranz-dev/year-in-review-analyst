@@ -49,6 +49,9 @@
     position: static;
     padding-top: 14px;
   }
+  .shape {
+    opacity: 0.45;
+  }
   .top-actions {
     width: 100%;
   }

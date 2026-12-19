@@ -1,0 +1,142 @@
+/* Backdrop: the squares, braces and green-to-yellow of PromptWars, fading out by mid-screen.
+   Only transforms are animated, so the browser can move the shapes without redrawing the page. */
+body {
+  position: relative;
+}
+.backdrop,
+.shapes {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(600px, 68vh);
+  overflow: hidden;
+  pointer-events: none;
+}
+.shapes {
+  z-index: -1;
+  height: max(720px, 82vh);
+  opacity: 0.7;
+}
+.backdrop {
+  z-index: -2;
+  will-change: transform;
+  background:
+    radial-gradient(56rem 36rem at 0 0, rgba(91, 220, 108, 0.22), transparent 76%),
+    radial-gradient(56rem 36rem at 100% 0, rgba(255, 212, 39, 0.13), transparent 76%),
+    linear-gradient(#bfcbec, var(--page));
+  -webkit-mask-image: linear-gradient(#000 46%, transparent);
+  mask-image: linear-gradient(#000 46%, transparent);
+}
+/* Squares show faintly towards the edges and melt away behind the cards. Nothing moves in here,
+   so the blur is drawn once. The moving shapes sit in a layer of their own. */
+.backdrop::before,
+.backdrop i {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.26' stroke-width='1.5'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E");
+}
+.backdrop::before {
+  -webkit-mask-image: radial-gradient(ellipse 72% 110% at 50% 40%, transparent 58%, #000 100%);
+  mask-image: radial-gradient(ellipse 72% 110% at 50% 40%, transparent 58%, #000 100%);
+}
+.backdrop i {
+  filter: blur(4px);
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 110% at 50% 40%,
+    transparent 30%,
+    #000 72%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(ellipse 72% 110% at 50% 40%, transparent 30%, #000 72%, transparent 100%);
+}
+.shape {
+  position: absolute;
+  overflow: visible;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.shape-1 {
+  left: 1.5%;
+  top: 132px;
+  width: 92px;
+  color: rgba(47, 91, 231, 0.5);
+}
+.shape-2 {
+  left: 0.8%;
+  top: 330px;
+  width: 84px;
+  color: #f0b400;
+  animation-duration: 19s;
+}
+.shape-3 {
+  left: 6.5%;
+  top: 300px;
+  width: 20px;
+  color: #35c24c;
+  animation-duration: 13s;
+}
+.shape-4 {
+  left: 5.4%;
+  top: 24px;
+  width: 30px;
+  color: #4285f4;
+  animation-duration: 15s;
+}
+.shape-5 {
+  left: 5%;
+  top: 470px;
+  width: 44px;
+  color: rgba(53, 194, 76, 0.8);
+  animation-duration: 21s;
+}
+.shape-6 {
+  right: 1.2%;
+  top: 96px;
+  width: 112px;
+  color: rgba(240, 180, 0, 0.75);
+  animation-duration: 20s;
+}
+.shape-7 {
+  right: 0.8%;
+  top: calc(50vh + 118px);
+  width: 84px;
+  color: #35c24c;
+  animation-duration: 17s;
+}
+.shape-8 {
+  right: 6%;
+  top: 286px;
+  width: 36px;
+  color: #4285f4;
+  animation-duration: 14s;
+}
+.shape-9 {
+  right: 6.4%;
+  top: 476px;
+  width: 18px;
+  color: #f0b400;
+  animation-duration: 12s;
+}
+.shape-10 {
+  right: 7%;
+  top: 18px;
+  width: 40px;
+  color: rgba(47, 91, 231, 0.5);
+  animation-duration: 18s;
+}
+.shape:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+.shape-3,
+.shape-5,
+.shape-8,
+.shape-9 {
+  filter: blur(1.5px);
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, -12px, 0) rotate(-6deg);
+  }
+  to {
+    transform: translate3d(10px, 16px, 0) rotate(8deg);
+  }
+}

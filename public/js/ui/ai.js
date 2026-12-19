@@ -31,7 +31,7 @@ function option(model, chosen, onChoose) {
 
 export function renderAi({ connected, models = [] }, { chosen, onChoose }) {
   $('#aiStatus').classList.toggle('off', !connected);
-  setText('#aiLabel', connected ? 'AI connected' : 'AI offline');
+  setText('#aiLabel', connected ? 'GenAI powered' : 'GenAI offline');
   setText('#aiTitle', connected ? 'Gemini is connected' : 'Gemini cannot be reached');
   setText('#aiText', connected
     ? 'Every result is written live by the model chosen here. Change it at any time.'

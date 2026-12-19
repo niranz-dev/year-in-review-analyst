@@ -305,6 +305,9 @@ dialog::backdrop {
   align-items: center;
   gap: 8px;
 }
+.tour-actions button {
+  white-space: nowrap;
+}
 .tour-actions .text-button {
   margin: 0 auto 0 -10px;
 }

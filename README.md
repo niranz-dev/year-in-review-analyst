@@ -47,7 +47,7 @@ server/          Cloudflare Worker: signs visitors in, checks each request, call
 tests/           91 tests using Node's built-in test runner
 ```
 
-**Generative AI:** Google Gemini, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Gemini 3.6 Flash is the default. **AI connected** in the header shows the real state of the connection and lets anyone switch to Gemini 3.8 Flash or 3.5 Flash-Lite. If the chosen model is unavailable another takes over, and the page names the one that answered. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.
+**Generative AI:** Google Gemini, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Gemini 3.6 Flash is the default. **GenAI powered** in the header shows the real state of the connection and lets anyone switch to Gemini 3.8 Flash or 3.5 Flash-Lite. If the chosen model is unavailable another takes over, and the page names the one that answered. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.
 
 **Hosting:** Cloudflare Workers. The API key is stored there as a secret and never reaches the browser or this repository.
 
