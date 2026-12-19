@@ -1,5 +1,5 @@
 /** The top of the Your year tab: headline counts, sources, monthly coverage and charts. */
-import { $, el, setText } from './dom.js';
+import { $, counter, el, setCount, setText } from './dom.js';
 import { getState } from '../store.js';
 import { coverage, monthRuns, SOURCE_COLOURS, sourcesOf } from '../summary.js';
 import { renderExplorer } from './explorer.js';
@@ -8,10 +8,10 @@ import { MONTHS } from '../../shared/limits.js';
 function renderStats() {
   const { entries } = getState();
   const distinct = (pick) => new Set(entries.map(pick)).size;
-  setText('#statEntries', entries.length);
-  setText('#statSources', distinct((e) => e.source));
-  setText('#statMonths', distinct((e) => e.date.slice(0, 7)));
-  setText('#statPrivate', entries.filter((e) => e.private).length);
+  setCount('#statEntries', entries.length);
+  setCount('#statSources', distinct((e) => e.source));
+  setCount('#statMonths', distinct((e) => e.date.slice(0, 7)));
+  setCount('#statPrivate', entries.filter((e) => e.private).length);
 }
 
 const monthName = (key) => MONTHS[Number(key.slice(5)) - 1];
@@ -20,8 +20,8 @@ function renderCoverage(entries, months) {
   const counts = months.map((m) => m.count);
   const most = Math.max(...counts);
   const least = Math.min(...counts);
-  setText('#coverageTotal', entries.length);
-  setText('#coverageSpan', `${months.length} ${months.length === 1 ? 'month' : 'months'}`);
+  setCount('#coverageTotal', entries.length);
+  setCount('#coverageSpan', `${months.length} ${months.length === 1 ? 'month' : 'months'}`);
 
   $('#coverageChart').replaceChildren(...months.map(({ key, count }) => {
     const bar = el('i');
@@ -49,12 +49,12 @@ function renderYearMap(entries, sources, months) {
     el('div', 'map-row map-head', el('span', null, 'Source'), el('div', 'map-track', ...keys.map((key) => el('span', null, monthName(key))))),
     ...rows.map(([name, { slot, count }]) => {
       const runs = monthRuns(entries.filter((e) => e.source === name), keys).map(({ start, end, count: n }) => {
-        const pill = el('span', `run src-${slot}`, el('b', null, String(n)), end - start > 2 ? 'entries' : null);
+        const pill = el('span', `run src-${slot}`, el('b', null, counter(n)), end - start > 2 ? 'entries' : null);
         pill.style.gridColumn = `${start + 1} / ${end + 1}`;
         return pill;
       });
       return el('div', 'map-row',
-        el('span', 'map-label', name, el('small', null, ` ${count} in total`)),
+        el('span', 'map-label', name, el('small', null, ' ', counter(`${count} in total`))),
         el('div', 'map-track', ...runs));
     }));
 }

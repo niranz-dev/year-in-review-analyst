@@ -1,5 +1,5 @@
 /** The Share tab: what is held back, and the story itself. */
-import { $, el, setText } from './dom.js';
+import { $, el, setCount } from './dom.js';
 import { plural } from './evidence.js';
 import { getState } from '../store.js';
 import { publicEntries, splitByPrivacy } from '../../shared/privacy.js';
@@ -7,9 +7,9 @@ import { publicEntries, splitByPrivacy } from '../../shared/privacy.js';
 function renderPrivacyCheck({ entries, insights }) {
   const open = publicEntries(entries).length;
   const { withheld } = splitByPrivacy(insights, entries);
-  setText('#statPublic', open);
-  setText('#statHeld', entries.length - open);
-  setText('#statWithheld', withheld.length);
+  setCount('#statPublic', open);
+  setCount('#statHeld', entries.length - open);
+  setCount('#statWithheld', withheld.length);
 
   $('#privacyCheck').replaceChildren(
     el('p', null, `${plural(entries.length - open, 'private entry is', 'private entries are')} left out before the story is written.`),

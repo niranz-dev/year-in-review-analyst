@@ -31,6 +31,10 @@ export function day(iso) {
 
 export const setText = (sel, value) => { $(sel).textContent = value; };
 
+/** A figure that counts up when it comes into view. motion.js does the moving. */
+export const counter = (text) => el('span', 'count', String(text));
+export const setCount = (sel, value) => $(sel).replaceChildren(counter(value));
+
 /** A status line. `thinking` marks the wait while Gemini works. */
 export function note(sel, text, { error = false, thinking = false } = {}) {
   const node = $(sel);

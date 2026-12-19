@@ -4,7 +4,7 @@
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url("../fonts/poppins-500.woff2") format("woff2")}
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url("../fonts/poppins-600.woff2") format("woff2")}
 :root{
-  --page:#f3f4fd; --card:#fff; --inset:#f6f7fd; --line:#e4e6f1;
+  --page:#d9e0f3; --card:#fff; --inset:#f6f7fd; --line:#e4e6f1;
   --ink:#17181c; --ink-2:#43454f; --ink-3:#5c5f6b;
   --blue:#2f5be7; --blue-dark:#2247c0; --blue-soft:#c3d1fa; --blue-wash:#e9eefd;
   --orange:#f08a24; --orange-soft:#fbd9b0; --orange-wash:#fff1de; --orange-ink:#8a4b00;
@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);background:var(--page);font:400 14.5px/1.6 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;overflow-x:clip;color:var(--ink);background:var(--page);font:400 14.5px/1.6 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p,dl,dd,ul,ol{margin:0}
 h2{font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
 h3,.card-title{font-size:19px;font-weight:500;line-height:1.35;letter-spacing:-.01em}
@@ -30,38 +30,6 @@ a{color:var(--blue-dark)}
 .skip{position:absolute;left:-9999px;top:0;z-index:100;padding:12px 20px;color:#fff;background:var(--blue)}
 .skip:focus{left:0}
 
-/* Backdrop: the squares, braces and green-to-yellow of PromptWars, fading out by mid-screen.
-   Only transforms are animated, so the browser can move the shapes without redrawing the page. */
-body{position:relative;overflow-x:clip}
-.backdrop,.shapes{position:absolute;inset:0 0 auto;height:max(600px,68vh);overflow:hidden;pointer-events:none}
-.shapes{z-index:-1;height:max(720px,82vh);opacity:.42}
-.backdrop{z-index:-2;will-change:transform;
-  background:
-    radial-gradient(56rem 36rem at 0 0,rgba(91,220,108,.16),transparent 76%),
-    radial-gradient(56rem 36rem at 100% 0,rgba(255,212,39,.16),transparent 76%),
-    linear-gradient(#dfe4f3,var(--page));
-  -webkit-mask-image:linear-gradient(#000 46%,transparent);mask-image:linear-gradient(#000 46%,transparent)}
-/* Squares show faintly towards the edges and melt away behind the cards. Nothing moves in here,
-   so the blur is drawn once. The moving shapes sit in a layer of their own. */
-.backdrop::before,.backdrop i{content:"";position:absolute;inset:-40px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E")}
-.backdrop::before{-webkit-mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,transparent 58%,#000 100%)}
-.backdrop i{filter:blur(4px);-webkit-mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,transparent 30%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 72% 110% at 50% 40%,transparent 30%,#000 72%,transparent 100%)}
-.shape{position:absolute;overflow:visible;animation:drift 16s ease-in-out infinite alternate}
-.shape-1{left:1.5%;top:132px;width:92px;color:rgba(47,91,231,.5)}
-.shape-2{left:.8%;top:330px;width:84px;color:#f0b400;animation-duration:19s}
-.shape-3{left:6.5%;top:300px;width:20px;color:#35c24c;animation-duration:13s}
-.shape-4{left:5.4%;top:24px;width:30px;color:#4285f4;animation-duration:15s}
-.shape-5{left:5%;top:470px;width:44px;color:rgba(53,194,76,.8);animation-duration:21s}
-.shape-6{right:1.2%;top:96px;width:112px;color:rgba(240,180,0,.75);animation-duration:20s}
-.shape-7{right:.8%;top:calc(50vh + 118px);width:84px;color:#35c24c;animation-duration:17s}
-.shape-8{right:6%;top:286px;width:36px;color:#4285f4;animation-duration:14s}
-.shape-9{right:6.4%;top:476px;width:18px;color:#f0b400;animation-duration:12s}
-.shape-10{right:7%;top:18px;width:40px;color:rgba(47,91,231,.5);animation-duration:18s}
-.shape:nth-child(even){animation-direction:alternate-reverse}
-.shape-3,.shape-5,.shape-8,.shape-9{filter:blur(1.5px)}
-@keyframes drift{from{transform:translate3d(0,-12px,0) rotate(-6deg)}to{transform:translate3d(10px,16px,0) rotate(8deg)}}
-
 /* Header */
 .shell,main,.foot{width:min(1304px,100%);margin-inline:auto}
 .shell{position:sticky;top:0;z-index:20;padding:20px var(--pad) 0}
@@ -70,7 +38,7 @@ body{position:relative;overflow-x:clip}
 .mark{display:block;flex:none;width:46px;height:46px}
 h1{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
 .byline{font-size:12px;color:var(--ink-3)}
-.tabs{display:flex;gap:2px;padding:4px;overflow-x:auto;scrollbar-width:none;background:var(--page);border-radius:999px}
+.tabs{display:flex;gap:2px;padding:4px;overflow-x:auto;scrollbar-width:none;background:var(--inset);border-radius:999px}
 .tab{flex:none;min-height:40px;padding:0 16px;color:var(--ink);background:none;border-color:transparent}
 .tab[aria-selected=true]{color:#fff;background:var(--ink)}
 .top-actions{display:flex;flex:none;gap:10px}
@@ -129,7 +97,6 @@ textarea{display:block;margin:14px 0;resize:vertical;border-radius:18px}
 main{display:grid;gap:var(--gap);padding:18px var(--pad) 24px}
 /* Hidden until the first draw, so nothing jumps while the timeline loads */
 .loading{min-height:100vh;visibility:hidden}
-.noscript{padding:24px var(--pad)}
 .panel{display:grid;gap:var(--gap);min-width:0}
 .panel:focus{outline:none}
 .card{min-width:0;padding:26px 28px;background:var(--card);border-radius:var(--r)}
@@ -155,12 +122,13 @@ main{display:grid;gap:var(--gap);padding:18px var(--pad) 24px}
 .cards:has(>.guide){grid-template-columns:repeat(3,minmax(0,1fr))}
 .guide-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:16px;color:var(--blue-dark);background:var(--blue-wash);border-radius:50%}
 .wide{grid-column:1/-1}
-.foot{padding:4px calc(var(--pad) + 4px) 32px;font-size:13px;color:var(--ink-3)}
+.foot{padding:4px calc(var(--pad) + 4px) 32px;font-size:13px;color:var(--ink-2)}
 
 /* Which data is on screen */
 .source-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 14px 8px 8px;background:var(--card);border-radius:var(--r);box-shadow:0 8px 28px rgba(40,52,110,.08)}
 .source-bar p{flex:1 1 260px;font-size:14px;color:var(--ink)}
-.choice{display:flex;gap:4px;padding:4px;background:var(--page);border-radius:999px}
+.bar-links{display:flex;flex-wrap:wrap}
+.choice{display:flex;gap:4px;padding:4px;background:var(--inset);border-radius:999px}
 .choice button{min-height:38px;padding:0 18px;background:none;border-color:transparent}
 .choice button[aria-pressed=true]{color:#fff;background:var(--ink)}
 
@@ -421,6 +389,68 @@ dialog::backdrop{background:rgba(23,24,28,.5)}
 .formats pre{margin:10px 0;padding:10px 14px;overflow-x:auto;font:400 12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--inset);border-radius:12px}
 .formats p{font-size:13.5px;color:var(--ink-2)}
 
+/* Movement: charts grow and numbers count up as they come into view. js/ui/motion.js starts it.
+   The real number keeps its place and stays readable; the moving one is drawn over it. */
+.count{position:relative;display:inline-block}
+.counting{-webkit-text-fill-color:transparent}
+.counting::after{content:attr(data-count);position:absolute;inset:0;text-align:center;white-space:nowrap;-webkit-text-fill-color:currentColor}
+.play .track i{transform-origin:bottom;animation:grow .75s cubic-bezier(.2,.8,.2,1) calc(120ms + var(--i,0)*45ms) backwards}
+.play .down i{transform-origin:top}
+.play .run{animation:unroll .9s cubic-bezier(.2,.8,.2,1) calc(120ms + var(--i,0)*80ms) backwards}
+.play .line{animation:draw 1.3s ease-in-out .12s backwards}
+.play .callout-mark{animation:appear .35s 1.2s backwards}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes unroll{from{clip-path:inset(0 100% 0 0 round 99px)}to{clip-path:inset(0 round 99px)}}
+@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0}}
+
+/* First-visit tour: dims the page around one control and says what it is for. Nothing is blocked. */
+#dataChoice,#goInsights{scroll-margin:150px 0}
+.tour-spot{position:fixed;z-index:40;border-radius:22px;outline:3px solid var(--lime);box-shadow:0 0 0 200vmax rgba(23,24,28,.58);pointer-events:none;transition:left .28s,top .28s,width .28s,height .28s}
+.tour{position:fixed;z-index:41;width:min(370px,100vw - 28px);padding:22px 24px;background:var(--card);border-radius:24px;box-shadow:0 24px 60px rgba(23,24,28,.35);transition:left .28s,top .28s}
+.tour-count{font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.tour .card-title{margin:2px 0 6px}
+.tour-text{font-size:14px;color:var(--ink-2)}
+.tour-dots{display:flex;gap:5px;margin:16px 0 18px}
+.tour-dots i{flex:1;height:4px;background:var(--line);border-radius:2px}
+.tour-dots .seen{background:var(--blue)}
+.tour-actions{display:flex;align-items:center;gap:8px}
+.tour-actions .text-button{margin:0 auto 0 -10px}
+
+/* Sign-in: a screen of its own until the server accepts the login */
+html:not(.signed-in) body>:not(.login),.signed-in .login{display:none}
+.login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;min-height:100dvh;padding:20px;background:var(--card)}
+.login-side{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:16px 28px}
+.brand-name{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.login-form{display:grid;width:min(400px,100%);margin-inline:auto}
+.login-form h1{font-size:40px;letter-spacing:-.03em}
+.login-lede{margin:8px 0 28px;font-size:16px;color:var(--ink-2)}
+.login-form label{margin:0 0 6px 6px;font-size:13.5px;font-weight:500}
+.login-form input{min-height:52px;margin-bottom:18px;border-radius:26px}
+.password{position:relative}
+.password input{padding-right:84px}
+.password button{position:absolute;top:8px;right:10px}
+.login-form .err{margin-bottom:14px;font-size:13.5px}
+#signIn{min-height:54px;font-size:15.5px;font-weight:600}
+.demo-login{margin-top:18px;padding:12px 18px;font-size:13.5px;color:var(--lime-ink);background:var(--lime-wash);border-radius:18px}
+.demo-login b{font-weight:600}
+.login-art{position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:linear-gradient(140deg,var(--lime),#e2f7a6 55%,#f5fbe6);border-radius:32px}
+.event{position:absolute;top:28px;right:28px;padding:8px 18px;font-size:13px;font-weight:600;color:#fff;background:var(--ink);border-radius:999px}
+.slides{display:flex;width:200%;animation:slide 12s ease-in-out infinite}
+.login-art:hover .slides,.login-art:hover .slide-dots i{animation-play-state:paused}
+.slide{width:50%;padding:0 clamp(24px,5vw,72px);text-align:center}
+.slide h2{margin-top:30px}
+.slide p{max-width:44ch;margin:10px auto 0;font-size:15px;color:var(--lime-ink)}
+.art{display:block;width:min(440px,100%);height:auto;margin-inline:auto;filter:drop-shadow(0 18px 30px rgba(80,110,20,.18))}
+.art-bars rect{transform-box:fill-box;transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.8,.2,1) .2s backwards}
+.art-note{animation:appear .4s 1s backwards}
+.slide-dots{display:flex;justify-content:center;gap:8px;margin-top:30px}
+.slide-dots i{width:9px;height:9px;background:var(--ink);border-radius:50%;opacity:.25;animation:dot 12s infinite}
+.slide-dots i:first-child{opacity:1}
+.slide-dots i:last-child{animation-delay:-6s}
+@keyframes slide{0%,44%,100%{transform:none}50%,94%{transform:translateX(-50%)}}
+@keyframes dot{0%,44%,100%{opacity:1}50%,94%{opacity:.25}}
+
 /* Waiting on Gemini */
 .thinking{animation:pulse 1.4s ease-in-out infinite}
 .skeleton{display:grid;gap:14px;align-content:start;min-height:200px}
@@ -440,10 +470,14 @@ dialog::backdrop{background:rgba(23,24,28,.5)}
   .side{grid-template:auto / repeat(auto-fit,minmax(280px,1fr))}
   .questions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (max-width:900px){
+  .login{grid-template-columns:minmax(0,1fr)}
+  .login-art{display:none}
+  .login-side{padding:12px 4px}
+}
 @media (max-width:760px){
   :root{--pad:14px}
   .shell{position:static;padding-top:14px}
-  .shape{opacity:.45}
   .top-actions{width:100%}
   .top-actions>*{flex:1}
   .top-actions button{width:100%;padding:0 10px}

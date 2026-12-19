@@ -1,26 +1,34 @@
-/** Keeps both sessions in this browser, so a refresh does not lose them. The server stores nothing. */
-const KEY = 'yearlens:v1';
+/** What this browser remembers between visits. The server stores none of it. */
+const SESSIONS = 'yearlens:v1';
+const MODEL = 'yearlens:model';
+const TOUR = 'yearlens:tour-seen';
+const SIGNED_IN = 'yearlens:signed-in';   // also read by gate.js
 
-export function save(state) {
-  // Storage can be full or blocked. The app still works for this visit, so that is not an error.
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep going */ }
+// Storage can be full or blocked. The app still works for this visit, so that is not an error.
+function put(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* keep going */ }
 }
+
+function get(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+export const save = (state) => put(SESSIONS, JSON.stringify(state));
 
 export function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
+    const saved = JSON.parse(get(SESSIONS));
     return saved?.sessions?.demo && saved.sessions.own ? saved : null;
   } catch {
     return null;
   }
 }
 
-const MODEL_KEY = 'yearlens:model';
+export const saveModel = (id) => put(MODEL, id);
+export const loadModel = () => get(MODEL);
 
-export function saveModel(id) {
-  try { localStorage.setItem(MODEL_KEY, id); } catch { /* the choice still holds for this visit */ }
-}
+export const saveTourSeen = () => put(TOUR, 'yes');
+export const tourSeen = () => get(TOUR) === 'yes';
 
-export function loadModel() {
-  try { return localStorage.getItem(MODEL_KEY); } catch { return null; }
-}
+export const saveSignedIn = (signedIn) => put(SIGNED_IN, signedIn ? 'yes' : '');
+export const isSignedIn = () => get(SIGNED_IN) === 'yes';

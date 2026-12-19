@@ -48,7 +48,7 @@ export function lineChart(lines, months) {
     svg('line', { x1: EDGE.left, x2: WIDTH - EDGE.right, y1: y(value), y2: y(value) }),
     svg('text', { x: EDGE.left - 8, y: y(value) + 4, 'text-anchor': 'end' }, format(value))));
   const labels = months.map((key, i) => svg('text', { class: 'month', x: x(i), y: HEIGHT - 6, 'text-anchor': 'middle' }, monthName(key)[0]));
-  const paths = dots.map((line, i) => svg('path', { class: `line line-${i}`, d: smoothPath(line) }));
+  const paths = dots.map((line, i) => svg('path', { class: `line line-${i}`, d: smoothPath(line), pathLength: 1 }));
 
   // One full-height target for each month, so the values are easy to reach with a pointer.
   const slot = months.length > 1 ? x(1) - x(0) : WIDTH;

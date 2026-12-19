@@ -22,6 +22,22 @@ test('the demo and the user\'s own data never mix, and switching keeps both', ()
   assert.deepEqual([getState().entries.length, getState().story], [2, 'about the demo']);
 });
 
+test('adding the same file twice changes nothing', () => {
+  const file = [raw('2026-01-01'), raw('2026-02-01')];
+  assert.equal(addEntries(file), 2);
+  set({ insights: [{ evidenceIds: ['e001'] }] });
+  assert.equal(addEntries(file), 0);
+  assert.deepEqual([getState().entries.length, getState().insights.length], [2, 1]);
+});
+
+test('new entries clear results that were worked out without them, but keep the conversation', () => {
+  addEntries([raw('2026-01-01')]);
+  set({ insights: [{ evidenceIds: ['e001'] }], plan: {}, story: 'old', chat: [{ role: 'user', text: 'hi' }] });
+  addEntries([raw('2026-05-01')]);
+  const { insights, plan, story, chat } = getState();
+  assert.deepEqual([insights.length, plan, story, chat.length], [0, null, '', 1]);
+});
+
 test('marking an entry private discards a story that may quote it', () => {
   addEntries([raw('2026-01-01')]);
   set({ story: 'quotes e001' });

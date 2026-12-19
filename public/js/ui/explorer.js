@@ -1,6 +1,7 @@
 /** "Look inside each source": the numbers and latest entries of whichever source is chosen. */
-import { $, day, el } from './dom.js';
+import { $, counter, day, el } from './dom.js';
 import { format, lineChart, monthColumns, monthName } from './charts.js';
+import { animate } from './motion.js';
 import { getState } from '../store.js';
 import { byMonth, coverage, mean, measures, pairOnOneAxis, sourcesOf } from '../summary.js';
 
@@ -9,7 +10,7 @@ const MAX_CHARTS = 3;
 
 let chosen = null;
 
-const headline = (value, text, note) => el('p', 'headline', el('strong', null, value), text, el('span', 'change', note));
+const headline = (value, text, ...note) => el('p', 'headline', el('strong', null, counter(value)), text, el('span', 'change', ...note));
 
 function pairPanel(pair, months) {
   const lines = pair.map((m) => ({ ...m, values: byMonth(m.points, mean).filter((v) => months.includes(v.key)) }));
@@ -18,14 +19,14 @@ function pairPanel(pair, months) {
     el('h4', null, `${first.label} and ${second.label.toLowerCase()}`),
     lineChart(lines, months),
     el('ul', 'legend', ...lines.map((l, i) => el('li', `key-${i}`, `${l.label} `,
-      el('b', null, `${format(mean(l.values.map((v) => v.value)), l.unit)} on average`)))));
+      el('b', null, counter(format(mean(l.values.map((v) => v.value)), l.unit)), ' on average')))));
 }
 
 function measurePanel(measure, months, slot) {
   const values = new Map(byMonth(measure.points, mean).map((v) => [v.key, v.value]));
   const { chart, top, highest } = monthColumns(measure.label, values, months, { unit: measure.unit, slot });
   return el('section', 'panel-inset', el('h4', null, measure.label),
-    headline(format(mean([...values.values()]), measure.unit), 'on average', `Highest in ${monthName(top)}: ${format(highest, measure.unit)}`), chart);
+    headline(format(mean([...values.values()]), measure.unit), 'on average', `Highest in ${monthName(top)}: `, counter(format(highest, measure.unit))), chart);
 }
 
 /** Sources made of words rather than numbers, such as a journal, show how often they were kept. */
@@ -33,7 +34,7 @@ function countPanel(entries, months, slot) {
   const counts = new Map(coverage(entries).map((m) => [m.key, m.count]));
   const { chart, top } = monthColumns('Entries', counts, months, { slot });
   return el('section', 'panel-inset', el('h4', null, 'How often you wrote'),
-    headline(String(entries.length), 'entries in all', `Most in ${monthName(top)}`), chart);
+    headline(entries.length, 'entries in all', `Most in ${monthName(top)}`), chart);
 }
 
 const latestPanel = (entries) => el('section', 'panel-inset', el('h4', null, 'Latest entries'),
@@ -50,10 +51,10 @@ function draw() {
   }
 
   $('#sourceTabs').replaceChildren(...[...sources].map(([name, { slot, count }]) => {
-    const button = el('button', `filter from src-${slot}`, name, el('b', null, String(count)));
+    const button = el('button', `filter from src-${slot}`, name, el('b', null, counter(count)));
     button.type = 'button';
     button.setAttribute('aria-pressed', String(name === chosen));
-    button.addEventListener('click', () => { chosen = name; draw(); });
+    button.addEventListener('click', () => choose(name));
     return button;
   }));
   if (!all.length) { $('#sourceView').replaceChildren(); return; }
@@ -71,6 +72,11 @@ function draw() {
     latestPanel(entries));
 }
 
-export function renderExplorer() {
+function choose(name) {
+  chosen = name;
   draw();
+  $('#sourceTabs [aria-pressed=true]').focus();   // the buttons were redrawn
+  animate($('#sourceView'));
 }
+
+export const renderExplorer = draw;

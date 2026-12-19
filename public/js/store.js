@@ -5,15 +5,20 @@
 import { resolveEvidence } from '../shared/evidence.js';
 import { LIMITS } from '../shared/limits.js';
 
-const blank = () => ({
-  entries: [],         // {id, date, source, text, private}
-  skipped: [],         // files from the last upload that could not be read: {name, reason}
+/** Everything Gemini worked out from the entries. */
+const noResults = () => ({
   insights: [],        // checked conclusions, each with evidenceIds and revisions
   energy: [],          // {month, score, note}
   rejected: null,      // conclusions that failed the evidence check; null before the first run
-  chat: [],            // {role, text, evidenceIds}
   plan: null,
   story: '',
+});
+
+const blank = () => ({
+  entries: [],         // {id, date, source, text, private}
+  skipped: [],         // files from the last upload that could not be read: {name, reason}
+  chat: [],            // {role, text, evidenceIds}
+  ...noResults(),
 });
 
 let active = 'demo';
@@ -43,17 +48,24 @@ export function restore(saved) {
   changed();
 }
 
+const contentOf = ({ date, source, text }) => JSON.stringify([date, source, text]);
+
 /**
- * Add entries and number them. Numbering continues from the highest id in use, so citations
- * already on screen stay correct. Returns how many fitted.
+ * Add entries and number them, continuing from the highest id in use so that answers already
+ * on screen stay correct. Entries that are already there are left out, so adding a file twice
+ * is harmless. New entries make earlier results out of date, so those are cleared.
+ * Returns how many were added.
  */
 export function addEntries(list, session = active) {
   const { entries } = sessions[session];
+  const known = new Set(entries.map(contentOf));
   let last = Math.max(0, ...entries.map((e) => Number(e.id.slice(1))));
   const added = list
+    .filter((entry) => !known.has(contentOf(entry)))
     .slice(0, LIMITS.maxEntries - entries.length)
     .map((entry) => ({ ...entry, id: `e${String(++last).padStart(3, '0')}` }));
-  set({ entries: [...entries, ...added].sort((a, b) => a.date.localeCompare(b.date)) }, session);
+  if (!added.length) return 0;
+  set({ entries: [...entries, ...added].sort((a, b) => a.date.localeCompare(b.date)), ...noResults() }, session);
   return added.length;
 }
 

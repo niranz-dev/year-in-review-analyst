@@ -1,8 +1,8 @@
 /** Wiring: page events in, actions out, then redraw from state. */
 import * as actions from './actions.js';
-import { lastModel, status, useModel } from './api.js';
+import { lastModel, onSignedOut, signIn, signOut, status, useModel } from './api.js';
 import { fromJson, fromText, readFiles } from './ingest.js';
-import { load, loadModel, save, saveModel } from './persistence.js';
+import { isSignedIn, load, loadModel, save, saveModel, saveSignedIn, saveTourSeen, tourSeen } from './persistence.js';
 import { activeSession, addEntries, clearSession, getState, openSession, restore, set, watch } from './store.js';
 import { describe } from './summary.js';
 import * as ui from './ui.js';
@@ -18,6 +18,8 @@ const QUESTIONS = [
   'What am I not seeing about myself?',
 ];
 
+const TOUR_DELAY_MS = 1300;   // lets the opening numbers settle first
+
 /* ---------- drawing ---------- */
 
 function drawResults() {
@@ -27,7 +29,10 @@ function drawResults() {
   ui.renderPlan();
   ui.renderShare();
   ui.renderSteps();
+  ui.setText('#goInsights .go-label', getState().insights.length ? 'See the insights' : 'Analyse my year');
 }
+
+const openPanel = () => document.querySelector('.panel:not([hidden])');
 
 function drawAll(message = '', options = {}) {
   ui.renderSource();
@@ -37,6 +42,7 @@ function drawAll(message = '', options = {}) {
   ui.renderChat();
   for (const status of ['#analysisStatus', '#planStatus', '#storyStatus']) ui.note(status, '');
   ui.note('#entryStatus', message, options);
+  ui.animate(openPanel());
 }
 
 function switchTo(session, message) {
@@ -62,8 +68,38 @@ async function run(task, { button, status, working, done = '', skeleton }) {
   } finally {
     ui.setBusy(button, false, label);
     drawResults();
+    ui.animate(button.closest('.panel'));
   }
 }
+
+/* ---------- signing in ---------- */
+
+/** Show the dashboard. Someone here for the first time is then shown around. */
+function enter() {
+  ui.showApp();
+  ui.animate(openPanel());
+  if (!tourSeen()) setTimeout(ui.startTour, TOUR_DELAY_MS);
+}
+
+function leave(message) {
+  saveSignedIn(false);
+  ui.showLogin(message);
+}
+
+ui.initLogin({
+  onSubmit: async (username, password) => {
+    await signIn(username, password);
+    saveSignedIn(true);
+    enter();
+  },
+});
+
+$('#signOut').addEventListener('click', async () => {
+  await signOut().catch(() => {});   // when offline, the cookie still runs out by itself
+  leave();
+});
+
+onSignedOut(() => leave('Your sign-in has ended. Please sign in again.'));
 
 /* ---------- demo data and your data ---------- */
 
@@ -87,11 +123,11 @@ function addOwn(entries, skipped = []) {
   set({ skipped });
   const undated = entries.filter((e) => e.undated).length;
   const messages = [
-    `Read ${count} ${count === 1 ? 'entry' : 'entries'}. ${describe(getState().entries)}`,
-    count < entries.length && `Only the first ${LIMITS.maxEntries} entries are kept.`,
-    undated && `${undated} had no date and ${undated === 1 ? 'is' : 'are'} placed at 1 July.`,
+    count ? `Added ${count} ${count === 1 ? 'entry' : 'entries'}. ${describe(getState().entries)}` : 'These entries are already in your data.',
+    getState().entries.length === LIMITS.maxEntries && `Only the first ${LIMITS.maxEntries} entries are kept.`,
+    count && undated && `${undated} had no date and ${undated === 1 ? 'is' : 'are'} placed at 1 July.`,
     skipped.length && `${skipped.length} ${skipped.length === 1 ? 'file' : 'files'} could not be read: see the Entries tab.`,
-    'Next, press Analyse my year.',
+    !getState().insights.length && 'Next, press Analyse my year.',
   ];
   ui.closeUpload();
   drawAll(messages.filter(Boolean).join(' '));
@@ -247,6 +283,7 @@ $('#copyStory').addEventListener('click', async () => {
  * nothing is sent to Gemini until they press the button.
  */
 function onTabOpen(tab) {
+  ui.animate(openPanel());
   const { insights, plan, story } = getState();
   const waiting = {
     insights: !insights.length && { start: analyse, status: '#analysisStatus', button: 'Analyse my year' },
@@ -260,6 +297,7 @@ function onTabOpen(tab) {
 
 ui.initTabs({ onOpen: onTabOpen });
 ui.initUpload({ onFiles: upload, onSamples: trySamples });
+ui.initTour({ onEnd: saveTourSeen });
 
 const saved = load();
 if (saved) restore(saved);
@@ -271,6 +309,7 @@ try {
   drawAll('The demo data could not be loaded. You can still upload your own files.', { error: true });
 }
 $('#main').classList.remove('loading');
+if (isSignedIn()) enter();
 
 /** Show the real state of the connection, and let the user pick which Gemini model answers. */
 async function connect() {

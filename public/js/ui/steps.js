@@ -1,5 +1,5 @@
 /** The checklist card: where the user is, and a way to jump to what is next. */
-import { $, el, icon, setText } from './dom.js';
+import { $, counter, el, icon, setCount } from './dom.js';
 import { getState } from '../store.js';
 import { showTab } from './tabs.js';
 
@@ -20,7 +20,7 @@ function stepItem(step, result) {
   const tick = el('span', 'tick-mark', icon('check'));
   const button = el('button', result ? 'step done' : 'step',
     el('span', 'step-icon', icon(step.icon)),
-    el('span', 'step-text', el('b', null, step.title), el('small', null, result || step.todo)),
+    el('span', 'step-text', el('b', null, step.title), el('small', null, result ? counter(result) : step.todo)),
     tick,
     el('span', 'sr-only', result ? 'Done' : 'Not done yet'));
   button.type = 'button';
@@ -31,6 +31,6 @@ function stepItem(step, result) {
 export function renderSteps() {
   const state = getState();
   const results = STEPS.map((step) => step.done(state));
-  setText('#stepShare', `${Math.round((results.filter(Boolean).length / STEPS.length) * 100)}%`);
+  setCount('#stepShare', `${Math.round((results.filter(Boolean).length / STEPS.length) * 100)}%`);
   $('#stepList').replaceChildren(...STEPS.map((step, i) => stepItem(step, results[i])));
 }

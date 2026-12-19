@@ -1,5 +1,5 @@
 /** The Insights tab: headline counts, the energy chart and one card per conclusion. */
-import { $, el, setText } from './dom.js';
+import { $, counter, el, setCount } from './dom.js';
 import { citedEntries, getState } from '../store.js';
 import { evidenceList, plural } from './evidence.js';
 import { guideCards } from './guide.js';
@@ -10,10 +10,10 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 function renderInsightStats() {
   const { insights, rejected } = getState();
   const done = rejected !== null;
-  setText('#statInsights', done ? insights.length : '–');
-  setText('#statHigh', done ? insights.filter((i) => i.confidence === 'high').length : '–');
-  setText('#statThin', done ? insights.filter((i) => i.thinEvidence).length : '–');
-  setText('#statRejected', done ? rejected : '–');
+  setCount('#statInsights', done ? insights.length : '–');
+  setCount('#statHigh', done ? insights.filter((i) => i.confidence === 'high').length : '–');
+  setCount('#statThin', done ? insights.filter((i) => i.thinEvidence).length : '–');
+  setCount('#statRejected', done ? rejected : '–');
 }
 
 const GUIDE = [
@@ -38,7 +38,7 @@ function energyColumn(month, scale, isPeak) {
 function extreme(className, label, months) {
   return el('div', `extreme ${className}`,
     el('span', null, label),
-    el('strong', null, `${months.map((m) => m.month).join(', ')} ${signed(months[0].score)}`),
+    el('strong', null, `${months.map((m) => m.month).join(', ')} `, counter(signed(months[0].score))),
     ...months.slice(0, 2).map((m) => el('p', null, m.note)));
 }
 

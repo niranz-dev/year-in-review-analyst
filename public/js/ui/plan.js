@@ -1,5 +1,5 @@
 /** The Year ahead tab: capacity, goals and what to drop. */
-import { $, el, icon, setText } from './dom.js';
+import { $, el, icon, setCount } from './dom.js';
 import { citedEntries, getState } from '../store.js';
 import { evidenceChips } from './evidence.js';
 import { guideCards } from './guide.js';
@@ -30,9 +30,9 @@ function goalCard(goal, index) {
 
 export function renderPlan() {
   const { insights, plan } = getState();
-  setText('#statPlanBasis', insights.length || '–');
-  setText('#statGoals', plan ? plan.goals.length : '–');
-  setText('#statDropping', plan ? plan.notDoing.length : '–');
+  setCount('#statPlanBasis', insights.length || '–');
+  setCount('#statGoals', plan ? plan.goals.length : '–');
+  setCount('#statDropping', plan ? plan.notDoing.length : '–');
   $('#planOut').replaceChildren(...(plan ? [
     el('section', 'card capacity wide', el('h3', null, 'What you can sustain'), el('p', null, plan.capacityNote)),
     ...plan.goals.map(goalCard),

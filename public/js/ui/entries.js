@@ -1,5 +1,5 @@
 /** Everything that was read: which files, which were skipped, each entry, and what is private. */
-import { $, day, el, icon, setText } from './dom.js';
+import { $, counter, day, el, icon, setCount, setText } from './dom.js';
 import { plural } from './evidence.js';
 import { getState, togglePrivate } from '../store.js';
 import { sourcesOf } from '../summary.js';
@@ -52,20 +52,21 @@ function entryRow(entry, slot) {
 }
 
 function filterButton(label, count, value, className = '') {
-  const button = el('button', `filter ${className}`, label, el('b', null, String(count)));
+  const button = el('button', `filter ${className}`, label, el('b', null, counter(count)));
   button.type = 'button';
   button.setAttribute('aria-pressed', String(filter === value));
   button.addEventListener('click', () => {
     filter = value;
     expanded = false;
     draw();
+    $('#entryFilters [aria-pressed=true]').focus();   // the buttons were redrawn
   });
   return button;
 }
 
 function drawFilters() {
   const { entries } = getState();
-  setText('#statMarked', entries.filter((e) => e.private).length);
+  setCount('#statMarked', entries.filter((e) => e.private).length);
   $('#entryFilters').replaceChildren(
     filterButton('All', entries.length, ALL),
     ...[...sourcesOf(entries)].map(([name, { slot, count }]) => filterButton(name, count, name, `from src-${slot}`)),
@@ -79,9 +80,9 @@ function draw() {
   const matching = entries.filter((e) => filter === ALL || (filter === PRIVATE ? e.private : e.source === filter));
   const visible = expanded ? matching : matching.slice(0, FIRST_ROWS);
 
-  setText('#statRead', entries.length);
-  setText('#statFiles', sources.size);
-  setText('#statSkipped', skipped.length);
+  setCount('#statRead', entries.length);
+  setCount('#statFiles', sources.size);
+  setCount('#statSkipped', skipped.length);
   drawFilters();
   $('#skippedFiles').replaceChildren(...skipped.map(({ name, reason }) => el('li', null, icon('cross'), el('span', null, el('b', null, name), ` was not read: ${reason}.`))));
   $('#entryBody').replaceChildren(...visible.map((e) => entryRow(e, sources.get(e.source).slot)));

@@ -7,6 +7,7 @@ import { RequestError } from '../server/validate.js';
 const context = {
   status: async () => ({ connected: true, models: [] }),
   isAllowed: async (address) => address !== 'busy',
+  sessions: { isValid: async (request) => request.headers.get('cookie') !== 'signed out' },
   tasksFor: (choice, onAnswer) => ({
     echo: async (body) => { onAnswer(`answered by ${choice}`); return body; },
     refuse: async () => { throw new RequestError(400, 'Clear reason'); },
@@ -43,6 +44,7 @@ describe('API', () => {
     'an inherited property name': [() => post('/api/constructor'), 404],
     'the wrong method': [() => call('/api/echo'), 405],
     'a call from another website': [() => post('/api/echo', '{}', { 'Sec-Fetch-Site': 'cross-site' }), 403],
+    'a visitor who has not signed in': [() => post('/api/echo', '{}', { Cookie: 'signed out' }), 401],
     'a visitor over the rate limit': [() => post('/api/echo', '{}', { 'CF-Connecting-IP': 'busy' }), 429],
     'a body that is not JSON': [() => post('/api/echo', 'x', { 'Content-Type': 'text/plain' }), 415],
     'broken JSON': [() => post('/api/echo', '{oops'), 400],
