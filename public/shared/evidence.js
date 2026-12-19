@@ -3,13 +3,9 @@
  * one, so every citation is checked against the entries that were actually supplied.
  */
 
-import { oncePerList } from './once-per-list.js';
-
-const indexById = oncePerList((entries) => new Map(entries.map((e) => [e.id, e])));
-
 /** The real entries behind a list of ids. Ids the model made up are dropped. */
 export function resolveEvidence(ids, entries) {
-  const byId = indexById(entries);
+  const byId = new Map(entries.map((e) => [e.id, e]));
   return [...new Set(ids ?? [])].map((id) => byId.get(id)).filter(Boolean);
 }
 

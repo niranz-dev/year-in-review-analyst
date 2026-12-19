@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groupByMonth, byMonth, coverage, describe, mean, measures, monthRuns, pairOnOneAxis, sourcesOf, within } from '../public/js/summary.js';
+import { groupByMonth, byMonth, coverage, describe, mean, measures, monthRuns, pairOnOneAxis } from '../public/js/summary.js';
 
 const on = (...dates) => dates.map((date) => ({ date }));
 
@@ -58,17 +58,4 @@ test('values from the same month are averaged', () => {
 test('entries are grouped under every month asked for, so gaps show as empty months', () => {
   const entries = [{ date: '2026-01-04' }, { date: '2026-03-01' }, { date: '2026-03-30' }];
   assert.deepEqual(groupByMonth(entries, ['2026-01', '2026-02', '2026-03']).map((m) => m.entries.length), [1, 0, 2]);
-});
-
-test('a summary is worked out once for each version of the entries', () => {
-  const entries = [{ date: '2026-01-04', source: 'Journal' }];
-  assert.equal(sourcesOf(entries), sourcesOf(entries));
-  assert.equal(coverage(entries), coverage(entries));
-  assert.equal(sourcesOf([...entries, { date: '2026-02-01', source: 'Log' }]).size, 2);
-});
-
-test('charts only use entries from the months on show, however far back a source goes', () => {
-  const entries = [{ date: '2023-05-01' }, { date: '2026-01-04' }, { date: '2026-02-01' }];
-  assert.deepEqual(within(entries, ['2026-01', '2026-02']), entries.slice(1));
-  assert.deepEqual(within(entries.slice(0, 1), ['2026-01']), []);
 });

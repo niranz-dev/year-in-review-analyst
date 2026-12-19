@@ -4,7 +4,7 @@ import { initAsk } from './features/ask.js';
 import { initResults, onTabOpen } from './features/results.js';
 import { enter, initSignIn } from './features/sign-in.js';
 import { drawAll, initYourData, loadDemo } from './features/your-data.js';
-import { flush, isSignedIn, load, loadModel, save, saveModel } from './persistence.js';
+import { isSignedIn, load, loadModel, save, saveModel } from './persistence.js';
 import { restore, watch } from './store.js';
 import * as ui from './ui.js';
 
@@ -29,7 +29,6 @@ connect();
 const saved = load();
 if (saved) restore(saved);
 watch(save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 try {
   await loadDemo();
   drawAll();

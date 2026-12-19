@@ -1,19 +1,15 @@
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
+/** How many requests one visitor may make. Keeps a single person from using up the Gemini credit. */
+const WINDOWS = [
+  { length: 60_000, most: 30 },
+  { length: 3_600_000, most: 300 },
+];
 
-/** How many requests one visitor may make, so that nobody can use up the Gemini credit alone. */
-const WINDOWS = {
-  task: [{ length: MINUTE, most: 30 }, { length: HOUR, most: 300 }],
-  // Guessing a password takes a great many tries. Signing in takes one.
-  login: [{ length: MINUTE, most: 15 }, { length: HOUR, most: 120 }],
-};
-
-export const LONGEST_WINDOW = HOUR;
+export const LONGEST_WINDOW = Math.max(...WINDOWS.map((w) => w.length));
 
 /** Decide on a request at `now`, given the times of earlier ones. Refused requests do not count. */
-export function admit(earlier, now, kind = 'task') {
+export function admit(earlier, now) {
   const recent = earlier.filter((time) => now - time < LONGEST_WINDOW);
-  const allowed = WINDOWS[kind].every(({ length, most }) => recent.filter((time) => now - time < length).length < most);
+  const allowed = WINDOWS.every(({ length, most }) => recent.filter((time) => now - time < length).length < most);
   return { allowed, times: allowed ? [...recent, now] : recent };
 }
 

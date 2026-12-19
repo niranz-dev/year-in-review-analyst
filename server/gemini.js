@@ -30,14 +30,15 @@ export async function isConnected(apiKey, send = fetch) {
 
 /** `onAnswer` is told the name of the model that really replied, which may be a fallback. */
 export function createGemini(apiKey, { choice, onAnswer = () => {}, send = fetch } = {}) {
-  async function call(models, { system, user, maxTokens }, schema) {
+  async function call(models, { system, user }, schema) {
     const res = await send(`${API}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         models,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-        max_tokens: maxTokens,
+        // Thinking counts towards this limit; a tight one would cut the JSON off mid-object.
+        max_tokens: 20_000,
         // More thinking took three times as long and did not give better conclusions.
         reasoning: { effort: 'low' },
         // Only use hosts that do not keep or train on what people send.

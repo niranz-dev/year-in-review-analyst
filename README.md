@@ -44,7 +44,7 @@ public/          the page: HTML, CSS and small JavaScript modules, no framework 
 public/js/       app.js starts the page, features/ runs each part of it, ui/ draws it
 public/shared/   evidence, privacy and size rules, used by both the browser and the server
 server/          Cloudflare Worker: signs visitors in, checks each request, calls Gemini, checks the answer
-tests/           100 tests using Node's built-in test runner
+tests/           92 tests using Node's built-in test runner
 ```
 
 **Generative AI:** Google Gemini, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Gemini 3.6 Flash is the default. **GenAI powered** in the header shows the real state of the connection and lets anyone switch to Gemini 3.8 Flash or 3.5 Flash-Lite. If the chosen model is unavailable another takes over, and the page names the one that answered. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.
@@ -76,8 +76,8 @@ npm test           # no network or key needed
 
 ## Quality notes
 
-- **Security:** every AI call needs a sign-in that the server checks itself, using a signed cookie that page scripts cannot read. Sign-in attempts have a lower limit of their own, and the API answers only this site's own pages. The test login is public on purpose, so that judges can get in; the server checks it against its own secrets. Strict Content Security Policy, all text rendered as text and never as HTML, every request validated and size-limited, an exact limit of 30 requests a minute and 300 an hour for each visitor, cross-site calls refused, instructions kept apart from user text in every prompt, and personal text kept out of logs.
-- **Efficiency:** no framework or dependencies. The page's small modules are fetched side by side, not in a chain. Summaries are worked out once for each version of the data and reused, and changes made together are saved once. The same analysis never runs twice at the same time. Cloudflare serves and compresses the page files without running our code. Results arrive in about 5 to 10 seconds. Switching one entry to private updates one row, not the whole table.
+- **Security:** every AI call needs a sign-in that the server checks itself, using a signed cookie that page scripts cannot read. Strict Content Security Policy, all text rendered as text and never as HTML, every request validated and size-limited, an exact limit of 30 requests a minute and 300 an hour for each visitor, cross-site calls refused, instructions kept apart from user text in every prompt, and personal text kept out of logs.
+- **Efficiency:** no framework or dependencies. Cloudflare serves and compresses the page files without running our code. Results arrive in about 5 to 10 seconds. Switching one entry to private updates one row, not the whole table.
 - **Testing:** `npm test` covers sign-in, file parsing, evidence and privacy rules, all five tasks, the API checks, and what happens when data changes while Gemini is working. Gemini is replaced by a stand-in in tests only.
 - **Accessibility:** keyboard-operable tabs and tour, labelled controls, announced status messages, text contrast of at least 4.5:1, and a table for every value in the energy chart. While numbers count up, screen readers are given the real figure, and all movement is off for people who ask their device for less of it.
 
