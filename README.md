@@ -3,6 +3,8 @@
 A GenAI assistant that turns a person's or team's year into honest, insight-rich reflection —
 and refuses to bluff when the evidence is thin.
 
+**Live:** https://niranz-dev.github.io/year-in-review-analyst/
+
 **No build step · no dependencies · 21 unit tests · Lighthouse Accessibility 100 / Best Practices 100**
 
 ---

@@ -1,10 +1,10 @@
 # Hack2skill submission — paste-ready
 
 ## Public GitHub Repository Link
-https://github.com/nirangain/year-in-review-analyst
+https://github.com/niranz-dev/year-in-review-analyst
 
 ## Deployed Link
-https://nirangain.github.io/year-in-review-analyst/
+https://niranz-dev.github.io/year-in-review-analyst/
 
 ## Describe the changes/updates made in the deployed version
 Full working build of the Year-in-Review Analyst, deployed as a static site with no build step.
