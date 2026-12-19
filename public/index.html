@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="A GenAI year-in-review analyst that ties every insight to specific evidence, admits when evidence is thin, and keeps private entries out of what you share." />
+<title>Year-in-Review Analyst</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5-2-6.5-6.5-2L10 10l2-6.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h12l-2.5 4L18 12H6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.5-4.6A7.5 7.5 0 1 1 20 11.5Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+</svg>
+
+<div class="app">
+<header class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+      <div>
+        <h1>Year-in-Review Analyst</h1>
+        <p class="byline">Every claim, checked</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-data" data-tab="data" aria-controls="panel-data" aria-selected="true" tabindex="0" type="button">Your year</button>
+      <button class="tab" role="tab" id="tab-insights" data-tab="insights" aria-controls="panel-insights" aria-selected="false" tabindex="-1" type="button">Insights</button>
+      <button class="tab" role="tab" id="tab-ask" data-tab="ask" aria-controls="panel-ask" aria-selected="false" tabindex="-1" type="button">Ask anything</button>
+      <button class="tab" role="tab" id="tab-plan" data-tab="plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1" type="button">Year ahead</button>
+      <button class="tab" role="tab" id="tab-story" data-tab="story" aria-controls="panel-story" aria-selected="false" tabindex="-1" type="button">Share</button>
+    </div>
+    <span id="engine" class="badge">Gemini</span>
+  </div>
+</header>
+
+<main id="main">
+  <section id="panel-data" class="panel" role="tabpanel" tabindex="0" aria-labelledby="tab-data">
+    <div class="dash">
+    <div class="hero">
+      <div>
+        <h2>Your year, read honestly</h2>
+        <p class="lede">Bring journals, calendar exports, expense CSVs, project logs or retrospectives. They become one timeline.</p>
+        <p id="entryStatus" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="hero-cards">
+        <dl class="stats">
+          <div><dt><span class="ico blue"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>Entries<small>loaded</small></dt><dd id="statEntries">0</dd></div>
+          <div><dt><span class="ico orange"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>Sources<small>combined</small></dt><dd id="statSources">0</dd></div>
+          <div><dt><span class="ico green"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Months<small>covered</small></dt><dd id="statMonths">0</dd></div>
+          <div><dt><span class="ico ink"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>Private<small>held back</small></dt><dd id="statPrivate">0</dd></div>
+        </dl>
+        <button id="goInsights" class="go" type="button"><span class="go-label">Analyse my year</span><span class="go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+      </div>
+    </div>
+
+      <section class="card map-card" aria-labelledby="h-map">
+        <div class="card-head"><h3 id="h-map">Where your year was recorded</h3><p class="muted">Numbers show entries</p></div>
+        <div id="yearMap" class="year-map"></div>
+      </section>
+
+      <div id="records" class="records">
+        <section id="linesCard" class="card" aria-label="Measures over time"></section>
+        <section id="barsCard" class="card" aria-label="Totals by month"></section>
+      </div>
+
+      <div class="side">
+        <section class="card" aria-labelledby="h-coverage">
+          <div class="card-head"><h3 id="h-coverage">Entries by month</h3><span id="coverageSpan" class="outline-pill"></span></div>
+          <p class="big"><strong id="coverageTotal">0</strong> entries in<br />your timeline</p>
+          <div id="coverageChart" class="bars" role="img" aria-labelledby="h-coverage" aria-describedby="coverageNote"></div>
+          <p id="coverageNote" class="muted"></p>
+        </section>
+        <section class="card dark" aria-labelledby="h-steps">
+          <div class="card-head"><h3 id="h-steps">Your progress</h3><span id="stepShare" class="share">0%</span></div>
+          <ul id="stepList" class="step-list"></ul>
+        </section>
+        <section class="card notes" aria-labelledby="h-paste">
+          <h3 id="h-paste"><label for="pasteBox">Add notes</label></h3>
+          <p class="muted">Start each note with its date. Switch an entry to private to keep it out of your story.</p>
+          <textarea id="pasteBox" rows="7" placeholder="2026-03-14 Shipped the billing migration. Proud but wrecked."></textarea>
+          <button id="addPaste" class="primary" type="button">Add to timeline</button>
+        </section>
+      </div>
+    </div>
+
+    <section class="card timeline" aria-labelledby="h-timeline">
+      <div class="card-head">
+        <h3 id="h-timeline">Timeline</h3>
+        <div class="actions">
+          <label class="filebtn dark"><input id="fileInput" type="file" multiple accept=".txt,.md,.log,.csv,.json,.ics" /><span>Upload files</span></label>
+          <button id="loadSample" type="button">Load sample year</button>
+          <button id="clearAll" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="h-timeline">
+        <table>
+          <thead><tr><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Entry</th><th scope="col">Private</th></tr></thead>
+          <tbody id="entryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <section id="panel-insights" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-insights">
+    <div class="hero">
+      <div>
+        <h2>What actually happened</h2>
+        <p class="lede">Gemini looks for patterns, turning points and blind spots. Every entry it cites is checked before you see the result.</p>
+        <p id="analysisStatus" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="hero-cards">
+        <dl class="stats">
+          <div><dt><span class="ico blue"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span>Conclusions<small>found</small></dt><dd id="statInsights">–</dd></div>
+          <div><dt><span class="ico green"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Confident<small>well backed</small></dt><dd id="statHigh">–</dd></div>
+          <div><dt><span class="ico orange"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>Thin<small>little proof</small></dt><dd id="statThin">–</dd></div>
+          <div><dt><span class="ico ink"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></span>Rejected<small>no real source</small></dt><dd id="statRejected">–</dd></div>
+        </dl>
+        <button id="runAnalysis" class="go" type="button"><span class="go-label">Analyse my year</span><span class="go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+      </div>
+    </div>
+    <section class="card" aria-labelledby="h-energy">
+      <div class="card-head"><h3 id="h-energy">Energy by month</h3><p class="muted">Above the line gave you energy, below it took energy</p></div>
+      <div id="energyBody"></div>
+    </section>
+    <div id="insightList" class="cards"></div>
+  </section>
+
+  <section id="panel-ask" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-ask">
+    <div class="hero">
+      <div>
+        <h2>Ask anything about your year</h2>
+        <p class="lede">Answers come only from your entries, and each one shows the entries it used.</p>
+      </div>
+      <div id="questions" class="questions"></div>
+    </div>
+    <section class="card chat-card" aria-label="Conversation">
+      <div id="chatLog" class="chat" role="log" aria-live="polite" aria-label="Conversation about your year"></div>
+      <form id="askForm" class="field-row">
+        <label class="sr-only" for="askInput">Your question</label>
+        <input id="askInput" type="text" autocomplete="off" placeholder="Ask about a month, a person or a decision" />
+        <button class="primary" type="submit">Ask</button>
+      </form>
+    </section>
+  </section>
+
+  <section id="panel-plan" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-plan">
+    <div class="hero">
+      <div>
+        <h2>A plan you can actually keep</h2>
+        <p class="lede">Built from your conclusions, and limited to the pace your own year shows you can sustain.</p>
+        <p id="planStatus" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="hero-cards">
+        <dl class="stats">
+          <div><dt><span class="ico blue"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span>Conclusions<small>used</small></dt><dd id="statPlanBasis">–</dd></div>
+          <div><dt><span class="ico green"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span>Goals<small>to keep</small></dt><dd id="statGoals">–</dd></div>
+          <div><dt><span class="ico ink"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></span>Dropping<small>on purpose</small></dt><dd id="statDropping">–</dd></div>
+        </dl>
+        <button id="buildPlan" class="go" type="button"><span class="go-label">Draft the plan</span><span class="go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+      </div>
+    </div>
+    <div id="planOut" class="cards"></div>
+  </section>
+
+  <section id="panel-story" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-story">
+    <div class="hero">
+      <div>
+        <h2>Your story, ready to share</h2>
+        <p class="lede">Written from public entries only. Anything private, and any conclusion that cites it, stays out.</p>
+        <div class="actions">
+          <button id="copyStory" type="button">Copy text</button>
+        </div>
+        <p id="storyStatus" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="hero-cards">
+        <dl class="stats">
+          <div><dt><span class="ico blue"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></span>Public<small>entries used</small></dt><dd id="statPublic">–</dd></div>
+          <div><dt><span class="ico ink"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>Private<small>held back</small></dt><dd id="statHeld">–</dd></div>
+          <div><dt><span class="ico orange"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></span>Withheld<small>conclusions</small></dt><dd id="statWithheld">–</dd></div>
+        </dl>
+        <button id="buildStory" class="go" type="button"><span class="go-label">Generate story</span><span class="go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+      </div>
+    </div>
+    <div class="board">
+      <article id="storyOut" class="card story"></article>
+      <section class="card dark" aria-labelledby="h-privacy">
+        <div class="card-head"><h3 id="h-privacy">Privacy check</h3></div>
+        <div id="privacyCheck" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Your year is saved in this browser only. When you ask for a result, entries go to Google Gemini through OpenRouter. Our server keeps nothing.</footer>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

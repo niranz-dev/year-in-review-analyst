@@ -1,12 +1,14 @@
 {
   "name": "year-in-review-analyst",
-  "version": "1.0.0",
-  "description": "A GenAI year-in-review analyst that ties every insight to evidence, admits thin evidence, and keeps private entries out of what you share.",
+  "version": "2.0.0",
+  "description": "An honest year in review: Gemini finds the patterns, and every conclusion is checked against your own entries.",
   "type": "module",
   "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
   "scripts": {
-    "start": "python3 -m http.server 8000",
-    "test": "node tests/run.js"
-  },
-  "license": "MIT"
+    "start": "npx wrangler@4 dev",
+    "test": "node --test",
+    "deploy": "npx wrangler@4 deploy"
+  }
 }

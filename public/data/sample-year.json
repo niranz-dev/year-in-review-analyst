@@ -1,0 +1,418 @@
+{
+ "entries": [
+  {
+   "date": "2026-01-08",
+   "source": "journal",
+   "text": "New year, new team. Took over the payments pod with four engineers. Excited and quietly out of my depth.",
+   "private": false
+  },
+  {
+   "date": "2026-01-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 19 a week | Focus blocks: 2 a week",
+   "private": false
+  },
+  {
+   "date": "2026-01-27",
+   "source": "journal",
+   "text": "Ran my first proper 1:1s. Rohit says the roadmap is unclear. He is right and I had not noticed.",
+   "private": false
+  },
+  {
+   "date": "2026-01-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 3200",
+   "private": false
+  },
+  {
+   "date": "2026-01-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 6 | Average sleep: 6.8 h",
+   "private": false
+  },
+  {
+   "date": "2026-02-03",
+   "source": "project-log",
+   "text": "Payments v2 kickoff. Target ship: June. Scope agreed with three teams.",
+   "private": false
+  },
+  {
+   "date": "2026-02-11",
+   "source": "journal",
+   "text": "Three evenings this week debugging the reconciliation job alone. Did not ask anyone for help. Again.",
+   "private": false
+  },
+  {
+   "date": "2026-02-16",
+   "source": "calendar.csv",
+   "text": "Meetings: 22 a week | Focus blocks: 1 a week",
+   "private": false
+  },
+  {
+   "date": "2026-02-26",
+   "source": "journal",
+   "text": "Skipped the gym the whole month. Told myself it is just a busy stretch.",
+   "private": false
+  },
+  {
+   "date": "2026-02-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 8400",
+   "private": false
+  },
+  {
+   "date": "2026-02-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 1 | Average sleep: 6.1 h",
+   "private": false
+  },
+  {
+   "date": "2026-03-14",
+   "source": "journal",
+   "text": "Shipped the billing migration. Three nights of on-call. Proud but completely wrecked.",
+   "private": false
+  },
+  {
+   "date": "2026-03-16",
+   "source": "calendar.csv",
+   "text": "Meetings: 24 a week | Focus blocks: 0 a week",
+   "private": false
+  },
+  {
+   "date": "2026-03-18",
+   "source": "retro",
+   "text": "Team retro: we ship fast but nobody knows why we are shipping. That one stung.",
+   "private": false
+  },
+  {
+   "date": "2026-03-22",
+   "source": "journal",
+   "text": "Cancelled dinner with Asha for the third time this month. She has stopped asking why.",
+   "private": false
+  },
+  {
+   "date": "2026-03-25",
+   "source": "journal",
+   "text": "Could not name one thing I decided this week. Only things I reacted to.",
+   "private": false
+  },
+  {
+   "date": "2026-03-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 9100",
+   "private": false
+  },
+  {
+   "date": "2026-03-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 1 | Average sleep: 5.6 h",
+   "private": false
+  },
+  {
+   "date": "2026-03-29",
+   "source": "journal",
+   "text": "Slept eleven hours on Saturday and woke up still tired.",
+   "private": false
+  },
+  {
+   "date": "2026-04-02",
+   "source": "journal",
+   "text": "Said no to the analytics project. First real no of the year. Felt physically difficult.",
+   "private": false
+  },
+  {
+   "date": "2026-04-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 11 a week | Focus blocks: 6 a week",
+   "private": false
+  },
+  {
+   "date": "2026-04-17",
+   "source": "project-log",
+   "text": "Wrote the payments charter: what we own, what we refuse. Shared with the team.",
+   "private": false
+  },
+  {
+   "date": "2026-04-24",
+   "source": "journal",
+   "text": "Rohit said the charter made his week make sense. Small thing, enormous relief.",
+   "private": false
+  },
+  {
+   "date": "2026-04-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 2900",
+   "private": false
+  },
+  {
+   "date": "2026-04-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 5 | Average sleep: 7.2 h",
+   "private": false
+  },
+  {
+   "date": "2026-05-06",
+   "source": "journal",
+   "text": "Back at the gym twice this week. Nothing heroic, just back.",
+   "private": false
+  },
+  {
+   "date": "2026-05-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 12 a week | Focus blocks: 6 a week",
+   "private": false
+  },
+  {
+   "date": "2026-05-20",
+   "source": "expenses.csv",
+   "text": "Books: 2300 | Note: first non-work reading since December",
+   "private": false
+  },
+  {
+   "date": "2026-05-21",
+   "source": "journal",
+   "text": "Interviewed six candidates and hired Meera. Best decision of the quarter.",
+   "private": false
+  },
+  {
+   "date": "2026-05-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 2300",
+   "private": false
+  },
+  {
+   "date": "2026-05-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 9 | Average sleep: 7.4 h",
+   "private": false
+  },
+  {
+   "date": "2026-06-02",
+   "source": "project-log",
+   "text": "Payments v2 shipped on the original June date. Zero rollbacks.",
+   "private": false
+  },
+  {
+   "date": "2026-06-11",
+   "source": "journal",
+   "text": "Nobody celebrated it. I did not either. Just moved straight to the next thing.",
+   "private": false
+  },
+  {
+   "date": "2026-06-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 15 a week | Focus blocks: 4 a week",
+   "private": false
+  },
+  {
+   "date": "2026-06-25",
+   "source": "journal",
+   "text": "Mum's surgery. Flew home for ten days and barely opened the laptop.",
+   "private": true
+  },
+  {
+   "date": "2026-06-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 3100",
+   "private": false
+  },
+  {
+   "date": "2026-06-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 7 | Average sleep: 7.0 h",
+   "private": false
+  },
+  {
+   "date": "2026-07-08",
+   "source": "journal",
+   "text": "Came back to four hundred unread messages and a team that had handled all of it fine without me.",
+   "private": false
+  },
+  {
+   "date": "2026-07-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 16 a week | Focus blocks: 3 a week",
+   "private": false
+  },
+  {
+   "date": "2026-07-19",
+   "source": "journal",
+   "text": "That should have felt good. It felt threatening instead. I do not understand why.",
+   "private": false
+  },
+  {
+   "date": "2026-07-27",
+   "source": "journal",
+   "text": "Read a whole novel on the train. Had forgotten I could.",
+   "private": false
+  },
+  {
+   "date": "2026-07-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 3600",
+   "private": false
+  },
+  {
+   "date": "2026-07-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 5 | Average sleep: 6.9 h",
+   "private": false
+  },
+  {
+   "date": "2026-08-13",
+   "source": "journal",
+   "text": "Took on the fraud workstream on top of payments. Nobody asked me to. I volunteered.",
+   "private": false
+  },
+  {
+   "date": "2026-08-17",
+   "source": "calendar.csv",
+   "text": "Meetings: 22 a week | Focus blocks: 1 a week",
+   "private": false
+  },
+  {
+   "date": "2026-08-27",
+   "source": "journal",
+   "text": "Snapped at Meera in standup over nothing. Apologised after. She was gracious. I was not okay.",
+   "private": false
+  },
+  {
+   "date": "2026-08-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 7200",
+   "private": false
+  },
+  {
+   "date": "2026-08-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 2 | Average sleep: 6.0 h",
+   "private": false
+  },
+  {
+   "date": "2026-09-09",
+   "source": "journal",
+   "text": "Two straight weeks of 7am starts. The fraud work is eating everything else.",
+   "private": false
+  },
+  {
+   "date": "2026-09-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 25 a week | Focus blocks: 0 a week",
+   "private": false
+  },
+  {
+   "date": "2026-09-16",
+   "source": "journal",
+   "text": "Ate at my desk every day. Told Mum on the phone that I was fine.",
+   "private": false
+  },
+  {
+   "date": "2026-09-22",
+   "source": "retro",
+   "text": "Team retro: you take on too much and then disappear into it. Second time I have heard this in a year.",
+   "private": false
+  },
+  {
+   "date": "2026-09-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 10400",
+   "private": false
+  },
+  {
+   "date": "2026-09-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 1 | Average sleep: 5.4 h",
+   "private": false
+  },
+  {
+   "date": "2026-10-03",
+   "source": "journal",
+   "text": "Handed fraud to Meera. She was ready months ago. I was the one who was not ready to let go.",
+   "private": false
+  },
+  {
+   "date": "2026-10-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 13 a week | Focus blocks: 5 a week",
+   "private": false
+  },
+  {
+   "date": "2026-10-28",
+   "source": "journal",
+   "text": "First week in months I finished at 6pm and did not reopen the laptop.",
+   "private": false
+  },
+  {
+   "date": "2026-10-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 2800",
+   "private": false
+  },
+  {
+   "date": "2026-10-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 6 | Average sleep: 7.0 h",
+   "private": false
+  },
+  {
+   "date": "2026-11-07",
+   "source": "journal",
+   "text": "Started writing again. Two essays, neither about work.",
+   "private": false
+  },
+  {
+   "date": "2026-11-16",
+   "source": "calendar.csv",
+   "text": "Meetings: 11 a week | Focus blocks: 6 a week",
+   "private": false
+  },
+  {
+   "date": "2026-11-20",
+   "source": "project-log",
+   "text": "Promoted to Staff. Written feedback cited judgement about what not to do.",
+   "private": false
+  },
+  {
+   "date": "2026-11-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 2500",
+   "private": false
+  },
+  {
+   "date": "2026-11-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 8 | Average sleep: 7.3 h",
+   "private": false
+  },
+  {
+   "date": "2026-12-05",
+   "source": "journal",
+   "text": "The year I learned that saying no is most of the job. Still forgetting it though: picked up two new things this month.",
+   "private": false
+  },
+  {
+   "date": "2026-12-12",
+   "source": "expenses.csv",
+   "text": "Therapy: 12000 | Note: started in September, kept going",
+   "private": true
+  },
+  {
+   "date": "2026-12-15",
+   "source": "calendar.csv",
+   "text": "Meetings: 17 a week | Focus blocks: 3 a week",
+   "private": false
+  },
+  {
+   "date": "2026-12-28",
+   "source": "expenses.csv",
+   "text": "Food delivery: 4100",
+   "private": false
+  },
+  {
+   "date": "2026-12-28",
+   "source": "fitness.csv",
+   "text": "Workouts: 4 | Average sleep: 6.8 h",
+   "private": false
+  }
+ ]
+}

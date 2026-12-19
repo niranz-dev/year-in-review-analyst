@@ -1,0 +1,138 @@
+/** The Insights tab: headline counts, the energy chart and one card per conclusion. */
+import { $, el, setText } from './dom.js';
+import { citedEntries, getState } from '../store.js';
+import { evidenceList, plural } from './evidence.js';
+
+const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+function renderInsightStats() {
+  const { insights, rejected } = getState();
+  const done = rejected !== null;
+  setText('#statInsights', done ? insights.length : '–');
+  setText('#statHigh', done ? insights.filter((i) => i.confidence === 'high').length : '–');
+  setText('#statThin', done ? insights.filter((i) => i.thinEvidence).length : '–');
+  setText('#statRejected', done ? rejected : '–');
+}
+
+/* ---------------- energy chart ---------------- */
+
+/** One month, drawn up from the zero line if it gave energy and down if it took it. */
+function energyColumn(month, scale, isPeak) {
+  const bar = el('i');
+  bar.style.height = `${(Math.abs(month.score) / scale) * 100}%`;
+  return el('div', isPeak ? 'col peak' : 'col',
+    el('span', 'tip', `${month.month} ${signed(month.score)}: ${month.note}`),
+    el('div', 'track up', month.score > 0 ? bar : null),
+    el('div', 'track down', month.score < 0 ? bar : null),
+    el('span', 'tick', month.month));
+}
+
+function extreme(className, label, months) {
+  return el('div', `extreme ${className}`,
+    el('span', null, label),
+    el('strong', null, `${months.map((m) => m.month).join(', ')} ${signed(months[0].score)}`),
+    ...months.slice(0, 2).map((m) => el('p', null, m.note)));
+}
+
+/** The same numbers as a table, with every reason readable without hovering. */
+function energyTable(energy) {
+  const head = el('tr', null, ...['Month', 'Energy', 'Reason'].map((text) => {
+    const th = el('th', null, text);
+    th.scope = 'col';
+    return th;
+  }));
+  return el('details', null, el('summary', null, 'All months and reasons'),
+    el('table', null, el('thead', null, head),
+      el('tbody', null, ...energy.map((m) => el('tr', null,
+        el('td', null, m.month), el('td', null, signed(m.score)), el('td', null, m.note))))));
+}
+
+export function renderEnergy() {
+  const { energy } = getState();
+  const body = $('#energyBody');
+  if (!energy.length) {
+    body.replaceChildren(el('p', 'empty', 'Run the analysis to see which months gave you energy and which took it.'));
+    return;
+  }
+  const scores = energy.map((m) => m.score);
+  const high = Math.max(...scores);
+  const low = Math.min(...scores);
+  const scale = Math.max(high, -low, 1);
+  const best = energy.filter((m) => m.score === high);
+  const hardest = energy.filter((m) => m.score === low);
+
+  const chart = el('div', 'bars', ...energy.map((m) => energyColumn(m, scale, m.score === high || m.score === low)));
+  chart.setAttribute('role', 'img');
+  chart.setAttribute('aria-label', `Energy by month. Highest: ${best.map((m) => m.month).join(', ')}. `
+    + `Lowest: ${hardest.map((m) => m.month).join(', ')}. The table below has every month.`);
+
+  body.replaceChildren(el('div', 'energy', chart,
+    el('div', 'extremes', extreme('best', 'Highest energy', best), extreme('hardest', 'Lowest energy', hardest)),
+    energyTable(energy)));
+}
+
+/* ---------------- conclusions ---------------- */
+
+/** An inline form rather than window.prompt(), which blocks the page and cannot be labelled. */
+function challengeForm(insight, trigger, onSubmit) {
+  const box = el('textarea');
+  box.id = `objection-${insight.id}`;
+  box.rows = 3;
+  const label = el('label', 'label', 'What did this get wrong?');
+  label.htmlFor = box.id;
+  const send = el('button', 'primary', 'Rethink it');
+  const cancel = el('button', 'ghost', 'Cancel');
+  cancel.type = 'button';
+
+  const form = el('form', null, label, box, el('div', 'card-actions', send, cancel));
+  const close = () => {
+    form.remove();
+    trigger.hidden = false;
+    trigger.focus();
+  };
+  cancel.addEventListener('click', close);
+  form.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const objection = box.value.trim();
+    if (!objection) { box.focus(); return; }
+    send.disabled = true;
+    send.textContent = 'Rethinking…';
+    onSubmit(objection);
+  });
+  return { form, focus: () => box.focus() };
+}
+
+function insightCard(insight, onChallenge) {
+  const evidence = citedEntries(insight.evidenceIds);
+  const challenge = el('button', null, 'I disagree with this');
+  challenge.type = 'button';
+
+  const card = el('article', 'card',
+    el('div', 'insight-top',
+      el('span', `tag kind-${insight.kind}`, capital(insight.kind.replace('-', ' '))),
+      el('span', `conf ${insight.confidence}`, el('span', null, el('i'), el('i'), el('i')),
+        `${capital(insight.confidence)} confidence`)),
+    el('h4', null, insight.title),
+    el('p', 'body', insight.detail),
+    insight.thinEvidence ? el('p', 'callout', el('b', null, 'Thin evidence. '), insight.thinEvidence) : null,
+    el('p', 'label', `Based on ${plural(evidence.length, 'entry', 'entries')}`),
+    evidenceList(evidence),
+    ...insight.revisions.map((r) => el('p', 'callout good',
+      el('b', null, 'Revised. '), `You said “${r.objection}”. ${r.whatChanged}`)),
+    el('div', 'card-actions', challenge));
+
+  challenge.addEventListener('click', () => {
+    const { form, focus } = challengeForm(insight, challenge, (text) => onChallenge(insight, text));
+    challenge.hidden = true;
+    card.append(form);
+    focus();
+  });
+  return card;
+}
+
+export function renderInsights({ onChallenge }) {
+  $('#insightList').replaceChildren(...getState().insights.map((i) => insightCard(i, onChallenge)));
+  renderInsightStats();
+}
