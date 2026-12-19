@@ -1,5 +1,5 @@
 /** Wiring: events in, orchestration out. No business logic lives here. */
-import { getState, set, addEntries, reset } from './store.js';
+import { getState, set, addEntries, reset, pushChat } from './store.js';
 import { ingestFile, fromJson, fromText, describe } from './ingest.js';
 import { verifyKey } from './gemini.js';
 import * as A from './analysis.js';
@@ -23,19 +23,36 @@ function note(sel, text, isError = false) {
 /* ---------- 1 · ingest ---------- */
 
 function afterIngest() {
-  const { entries } = getState();
-  U.$('#ingestSummary').textContent = describe(entries).line;
+  U.$('#ingestSummary').textContent = describe(getState().entries).line;
   U.renderEntries();
   U.renderAudit();
 }
 
-U.$('#loadDemo').addEventListener('click', async () => {
-  const res = await fetch('data/demo-year.json');
-  const { entries } = await res.json();
-  reset();
-  addEntries(fromJson(JSON.stringify(entries), 'sample-year'));
-  afterIngest();
-});
+/** Replacing the timeline invalidates every conclusion drawn from the old one. */
+function clearDerivedViews() {
+  U.renderEnergy();
+  U.renderInsights({ onChallenge });
+  U.renderPlan(null);
+  U.renderStory('');
+  U.clear(U.$('#chatLog'));
+  note('#analysisState', '');
+}
+
+async function loadSampleYear() {
+  try {
+    const res = await fetch('data/demo-year.json');
+    if (!res.ok) throw new Error(`sample data unavailable (${res.status})`);
+    const { entries } = await res.json();
+    reset();                       // also restarts entry numbering, keeping ids in step
+    addEntries(fromJson(JSON.stringify(entries), 'sample-year'));
+    afterIngest();
+    clearDerivedViews();
+  } catch (err) {
+    note('#ingestSummary', `Could not load the sample year: ${err.message}`, true);
+  }
+}
+
+U.$('#loadDemo').addEventListener('click', loadSampleYear);
 
 U.$('#fileInput').addEventListener('change', async (ev) => {
   const files = [...ev.target.files].slice(0, LIMITS.maxFiles);
@@ -46,7 +63,9 @@ U.$('#fileInput').addEventListener('change', async (ev) => {
   }
   ev.target.value = '';
   afterIngest();
-  if (problems.length) note('#ingestSummary', `${describe(getState().entries).line} Skipped: ${problems.join('; ')}`, true);
+  if (problems.length) {
+    note('#ingestSummary', `${describe(getState().entries).line} Skipped: ${problems.join('; ')}`, true);
+  }
 });
 
 U.$('#addPaste').addEventListener('click', () => {
@@ -61,46 +80,47 @@ U.$('#addPaste').addEventListener('click', () => {
 U.$('#clearAll').addEventListener('click', () => {
   reset();
   afterIngest();
-  U.renderEnergy();
-  U.renderInsights({ onChallenge });
-  U.renderPlan(null);
-  U.renderStory('');
+  clearDerivedViews();
 });
 
 /* ---------- key ---------- */
 
-U.$('#savekey').addEventListener('click', async () => {
+U.$('#savekey').addEventListener('click', async (ev) => {
   const input = U.$('#apikey');
   const key = input.value.trim();
-  const state = U.$('#keystate');
+  const pill = U.$('#keystate');
   if (!key) return;
-  state.textContent = 'Checking…';
-  const model = await verifyKey(key);
-  if (model) {
-    set({ apiKey: key, model, demo: false });
-    state.textContent = `Live · ${model}`;
-    state.className = 'pill pill-ok';
-  } else {
-    set({ apiKey: '', model: null, demo: true });
-    state.textContent = 'Key rejected · demo mode';
-    state.className = 'pill pill-warn';
+
+  U.setBusy(ev.currentTarget, true);
+  pill.textContent = 'Checking…';
+  try {
+    const model = await verifyKey(key);
+    if (model) {
+      set({ apiKey: key, model, demo: false });
+      pill.textContent = `Live · ${model}`;
+      pill.className = 'pill pill-ok';
+    } else {
+      set({ apiKey: '', model: null, demo: true });
+      pill.textContent = 'Key rejected · demo mode';
+      pill.className = 'pill pill-warn';
+    }
+  } finally {
+    U.setBusy(ev.currentTarget, false, 'Use key');
+    input.value = '';     // never leave the key sitting in the DOM
   }
-  input.value = '';
 });
 
 /* ---------- 2 · insights ---------- */
 
-async function onChallenge(insight) {
-  const objection = window.prompt(
-    `What do you think is wrong about this?\n\n"${insight.title}"`,
-    'This reads the cause backwards — ');
-  if (!objection || !objection.trim()) return;
+async function onChallenge(insight, objection) {
   note('#analysisState', 'Rethinking that conclusion…');
   try {
-    await A.challenge(insight.id, objection.trim());
+    await A.challenge(insight.id, objection);
     U.renderInsights({ onChallenge });
+    U.renderAudit();
     note('#analysisState', 'Conclusion revised — the change is recorded on the card.');
   } catch (err) {
+    U.renderInsights({ onChallenge });
     note('#analysisState', err.message, true);
   }
 }
@@ -108,6 +128,7 @@ async function onChallenge(insight) {
 U.$('#runAnalysis').addEventListener('click', async (ev) => {
   const btn = ev.currentTarget;
   if (!getState().entries.length) return note('#analysisState', 'Load some entries on step 1 first.', true);
+
   U.setBusy(btn, true);
   note('#analysisState', 'Reading your year…');
   try {
@@ -115,7 +136,11 @@ U.$('#runAnalysis').addEventListener('click', async (ev) => {
     U.renderEnergy();
     U.renderInsights({ onChallenge });
     U.renderAudit();
-    note('#analysisState', live ? 'Analysed from your entries.' : 'Demo analysis — add a key for a live read of your own data.');
+    const n = getState().insights.length;
+    note('#analysisState', n === 0
+      ? 'No conclusion survived evidence checking — every citation was unverifiable, so nothing is shown.'
+      : live ? `Analysed from your entries — ${n} conclusions, each linked to the entries behind it.`
+             : 'Demo analysis — add a key for a live read of your own data.');
   } catch (err) {
     note('#analysisState', err.message, true);
   } finally {
@@ -128,13 +153,14 @@ U.$('#runAnalysis').addEventListener('click', async (ev) => {
 async function runQuestion(q) {
   if (!q.trim()) return;
   if (!getState().entries.length) return U.pushMessage('bot', 'Load your year on step 1 first.');
+
   U.pushMessage('user', q);
-  getState().chat.push({ role: 'user', text: q });
+  pushChat('user', q);
   const pending = U.pushMessage('bot', 'Reading the entries…');
   try {
     const answer = await A.ask(q);
     pending.textContent = answer;
-    getState().chat.push({ role: 'assistant', text: answer });
+    pushChat('assistant', answer);
   } catch (err) {
     pending.textContent = `Could not answer: ${err.message}`;
     pending.classList.add('err');
@@ -149,15 +175,12 @@ U.$('#askForm').addEventListener('submit', (ev) => {
   runQuestion(q);
 });
 
-(function mountSuggestions() {
-  const box = U.$('#suggestedQs');
-  for (const q of SUGGESTED) {
-    const b = U.el('button', null, q);
-    b.type = 'button';
-    b.addEventListener('click', () => runQuestion(q));
-    box.append(b);
-  }
-})();
+for (const q of SUGGESTED) {
+  const b = U.el('button', null, q);
+  b.type = 'button';
+  b.addEventListener('click', () => runQuestion(q));
+  U.$('#suggestedQs').append(b);
+}
 
 /* ---------- 4 · plan ---------- */
 
@@ -201,12 +224,14 @@ U.$('#copyStory').addEventListener('click', async () => {
 
 /* ---------- tabs ---------- */
 
-document.querySelectorAll('.tab').forEach((t) =>
-  t.addEventListener('click', () => U.showTab(t.dataset.tab)));
+for (const t of document.querySelectorAll('[role="tab"]')) {
+  t.addEventListener('click', () => U.showTab(t.dataset.tab));
+  t.addEventListener('keydown', U.onTabKeydown);
+}
 
 /* ---------- boot ---------- */
 
 U.showTab('data');
 U.renderEnergy();
 U.renderAudit();
-U.$('#loadDemo').click();
+loadSampleYear();

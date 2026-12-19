@@ -1,5 +1,7 @@
 /** Unit tests for the pure logic: parsing, evidence verification and the privacy boundary. */
-import { parseCsvRows, fromCsv, fromJson, fromText, findDate, describe } from '../js/ingest.js';
+import { parseCsvRows, fromCsv, fromJson, fromText, findDate, describe, resetIds } from '../js/ingest.js';
+import { corpus } from '../js/prompts.js';
+import { getState } from '../js/store.js';
 import { scrub, shareableInsights, publicEntries } from '../js/privacy.js';
 import { safeJson } from '../js/gemini.js';
 import { verifyInsights } from '../js/analysis.js';
@@ -126,4 +128,47 @@ test('unparseable output raises rather than returning junk', () => {
   let threw = false;
   try { safeJson('no json here at all'); } catch { threw = true; }
   ok(threw, 'a silent empty result would look like a real answer');
+});
+
+
+/* ---- regressions ---- */
+
+test('REGRESSION: reloading the timeline restarts entry ids, keeping citations valid', () => {
+  // Entry ids used to keep climbing across reloads, so a second load produced e036+
+  // while the analysis still cited e001-e035 - every insight was silently discarded.
+  resetIds();
+  const first = fromJson('[{"date":"2026-01-01","text":"first load of the year"}]', 'x');
+  eq(first[0].id, 'e001');
+  reset();
+  const second = fromJson('[{"date":"2026-01-01","text":"second load of the year"}]', 'x');
+  eq(second[0].id, 'e001', 'ids must restart or existing citations break');
+});
+
+test('REGRESSION: reset clears conclusions, not just entries', () => {
+  reset();
+  set({ entries: [{ id: 'e001', date: '2026-01-01', source: 's', text: 't', private: false }],
+        insights: [{ id: 'i1', evidenceIds: ['e001'] }], plan: { goals: [] }, story: 'x' });
+  reset();
+  eq(getState().insights, []);
+  eq(getState().plan, null);
+  eq(getState().story, null, 'a story about a cleared year must not survive');
+});
+
+test('REGRESSION: the prompt corpus never cuts an entry in half', () => {
+  const entries = [
+    { id: 'e001', date: '2026-01-01', source: 's', text: 'x'.repeat(50) },
+    { id: 'e002', date: '2026-02-01', source: 's', text: 'y'.repeat(50) },
+  ];
+  const out = corpus(entries, 80);          // only the first entry fits
+  ok(out.includes('[e001]'), 'the entry that fits must be whole');
+  ok(!out.includes('[e002] 2026-02-01 (s) yyyy'), 'a partial entry would sever its id');
+  ok(out.includes('[NOTE]'), 'the model must be told its view is partial');
+  ok(/1 further entries were omitted/.test(out), 'the omission count must be accurate');
+});
+
+test('corpus passes everything through when it fits', () => {
+  const entries = [{ id: 'e001', date: '2026-01-01', source: 's', text: 'short' }];
+  const out = corpus(entries, 10_000);
+  ok(out.includes('[e001]'));
+  ok(!out.includes('[NOTE]'), 'no omission note when nothing was omitted');
 });

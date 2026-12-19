@@ -1,7 +1,9 @@
-/** Single source of truth plus a minimal observer, so the UI never re-reads the DOM for state. */
+/**
+ * Single source of truth. Every mutation goes through a named action here, so the
+ * data flow stays one-directional: ingest -> store -> analysis -> ui.
+ */
 import { LIMITS } from './config.js';
-
-const listeners = new Set();
+import { resetIds } from './ingest.js';
 
 const state = {
   apiKey: '',          // session-only, never persisted to disk
@@ -17,14 +19,8 @@ const state = {
 
 export const getState = () => state;
 
-export function subscribe(fn) {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-}
-
 export function set(patch) {
   Object.assign(state, patch);
-  listeners.forEach((fn) => fn(state));
 }
 
 export function addEntries(list) {
@@ -36,16 +32,24 @@ export function addEntries(list) {
 }
 
 export function togglePrivate(id) {
-  set({
-    entries: state.entries.map((e) => (e.id === id ? { ...e, private: !e.private } : e)),
-  });
+  set({ entries: state.entries.map((e) => (e.id === id ? { ...e, private: !e.private } : e)) });
 }
 
+export function pushChat(role, text) {
+  state.chat.push({ role, text });
+}
+
+/**
+ * Clear the timeline and everything derived from it, and restart entry numbering.
+ * Derived state must go too: insights cite entry ids, so keeping them across a
+ * reset would leave conclusions pointing at entries that no longer exist.
+ */
 export function reset() {
+  resetIds();
   set({ entries: [], insights: [], energy: [], chat: [], plan: null, story: null });
 }
 
-/** Look up the real entries behind an insight, silently dropping ids the model invented. */
+/** Resolve cited ids to real entries, silently dropping any the model invented. */
 export function resolveEvidence(ids = []) {
   const byId = new Map(state.entries.map((e) => [e.id, e]));
   return ids.map((id) => byId.get(id)).filter(Boolean);

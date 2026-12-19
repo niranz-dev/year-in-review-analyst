@@ -3,122 +3,155 @@
 A GenAI assistant that turns a person's or team's year into honest, insight-rich reflection —
 and refuses to bluff when the evidence is thin.
 
-**Live demo:** _(see Deployed Link on the submission)_ · **Tests:** `/tests/` · **No build step, no dependencies.**
+**No build step · no dependencies · 21 unit tests · Lighthouse Accessibility 100 / Best Practices 100**
 
 ---
 
-## Why this exists
+## 1. Chosen vertical
 
-Most year-in-review tools flatter you. They count what is easy to count and wrap it in
-confetti. This one reads what you actually wrote, tells you what the entries show —
-including the parts you would rather not hear — and shows you the exact entries behind
-every claim so you can argue with it.
+**Year-in-Review Analyst** (Warm-up Challenge).
 
-Three commitments shape the whole design:
+The persona is someone at the end of a working year holding a pile of unstructured residue —
+journal notes, a calendar export, an expenses CSV, project logs, two retrospectives — who wants
+to know what actually happened, not a flattering montage. They want to interrogate the
+conclusions, push back on the ones that feel wrong, turn what survives into a plan they will
+actually keep, and share a version of the story that leaves out the parts that are nobody
+else's business.
 
-1. **Every insight is tied to specific evidence.** Not "you seemed busy in March" but a claim
-   with the four entries it rests on, quoted and dated.
-2. **Thin evidence is admitted, not hidden.** A conclusion resting on one entry says so, in
-   plain language, on the card.
-3. **Private stays private.** Anything you mark private is withheld from the shareable story —
-   and so is any conclusion that leans on it.
+## 2. Approach and logic
 
-## The seven flows
+Most year-in-review tools count what is easy to count and wrap it in confetti. The design
+premise here is the opposite: **an insight is worthless unless you can see what it rests on and
+how much to trust it.** Three commitments follow from that, and they shaped every module.
 
-| # | Flow | Where |
-|---|------|-------|
-| 1 | **Ingest anything** — journals, calendar exports, expense/activity CSVs, project logs, retrospectives, pasted notes | `js/ingest.js` |
-| 2 | **GenAI analysis** — patterns, turning points, blind spots, month-by-month energy | `js/prompts.js`, `js/analysis.js` |
-| 3 | **Evidence links** — every claim shows the real entries behind it | `verifyInsights()` in `js/analysis.js` |
-| 4 | **Honest uncertainty** — confidence is re-graded from surviving evidence, caveats shown | `verifyInsights()` |
-| 5 | **Ask anything + challenge** — grounded Q&A, and "I disagree" rewrites the conclusion | `ask()`, `challenge()` |
-| 6 | **Year-ahead plan** — goals capped by the capacity the data actually demonstrates | `makePlan()` |
-| 7 | **Shareable story** — generated from public material only, with a visible privacy audit | `makeStory()`, `js/privacy.js` |
+**Every insight is tied to specific evidence.** Not "you seemed busy in March" but a claim with
+the dated entries behind it, quoted on the card.
 
-## How the honesty is enforced in code, not just in the prompt
+**Thin evidence is admitted, not hidden.** A conclusion resting on one entry says so in plain
+language and is graded `low`.
 
-A prompt can ask a model to cite its sources. It cannot stop it inventing one. So the citations
-are checked after the fact:
+**Private stays private.** Anything marked private is withheld from the shareable story — and so
+is any conclusion that leans on it.
+
+### The key decision: honesty is enforced in code, not asked for in the prompt
+
+A prompt can *ask* a model to cite its sources. It cannot *stop* it inventing one. So the model's
+citations are treated as untrusted input and verified after the fact:
 
 ```js
 // js/analysis.js — verifyInsights()
 const real = resolveEvidence(ins.evidenceIds).map(e => e.id);  // drop ids that do not exist
-if (real.length === 0) return null;                             // no evidence, no claim
+if (real.length === 0) return null;                            // no evidence, no claim
 if (real.length === 1 && confidence === 'high') confidence = 'medium';
 if (dropped > 0) confidence = confidence === 'high' ? 'medium' : 'low';
 ```
 
-An insight whose citations are all hallucinated never reaches the screen. One that is partly
-hallucinated is downgraded and labelled. This is covered by tests.
-
-The privacy boundary works the same way — enforced before the model is called, not asked for
-politely inside the prompt:
+An insight whose citations are entirely hallucinated never reaches the screen. One that is
+partly hallucinated is downgraded and labelled. The privacy boundary works the same way —
+enforced before the model is ever called:
 
 ```js
-// js/privacy.js — an insight is shareable only if every entry behind it is public
+// js/privacy.js — shareable only if every entry behind it is public
 const touchesPrivate = ins.evidenceIds.some(id => privateIds.has(id));
 ```
 
-## Running it
+This is the difference between a product that *claims* to be grounded and one that *is*.
+
+## 3. How the solution works
+
+```
+ingest.js ──▶ store.js ──▶ analysis.js ──▶ ui.js
+ (parse)      (state)      (Gemini +        (render)
+                            verification)
+```
+
+Data flows one way. `js/ui.js` is the only module that touches the DOM, `js/analysis.js` the only
+one that orchestrates, and the rules that matter live in `privacy.js` and `analysis.js` where
+they can be tested without a browser.
+
+| # | Flow | Implementation |
+|---|------|----------------|
+| 1 | **Ingest anything** — journals, calendar exports, expense/activity CSVs, project logs, retrospectives, pasted notes, normalised into one timeline | `js/ingest.js` |
+| 2 | **GenAI analysis** — patterns, turning points, blind spots, month-by-month energy | `js/prompts.js`, `analyseYear()` |
+| 3 | **Evidence links** — every claim shows the real entries behind it | `verifyInsights()` |
+| 4 | **Honest uncertainty** — confidence re-graded from surviving evidence, caveats shown | `verifyInsights()` |
+| 5 | **Ask anything + challenge** — grounded Q&A, and "I disagree" makes the model re-reason | `ask()`, `challenge()` |
+| 6 | **Year-ahead plan** — goals capped by the capacity the data demonstrates | `makePlan()` |
+| 7 | **Shareable story** — public material only, with a visible privacy audit | `makeStory()`, `privacy.js` |
+
+### Running it
 
 ```bash
-git clone <this repo> && cd year-in-review-analyst
 python3 -m http.server 8000      # or: npm start
 open http://localhost:8000
 ```
 
-It loads a 35-entry sample year on open, so every screen is explorable immediately.
-Paste a Gemini API key in the header to run the analysis live against your own data.
+A 35-entry sample year loads on open, so every screen is explorable immediately. Paste a Gemini
+API key in the header to run live against your own data.
 
 ```bash
-npm test                 # 17 unit tests, no dependencies
-open http://localhost:8000/tests/   # same suite in the browser
+npm test                              # 21 unit tests, no dependencies
+open http://localhost:8000/tests/     # same suite in the browser
 ```
 
-## GenAI
+### GenAI
 
 Google **Gemini** (`gemini-2.5-flash`, falling back to `gemini-2.0-flash`) via the Generative
-Language REST API. Generative AI is the engine, not a garnish — it performs the analysis, the
-Q&A, the re-reasoning when challenged, the planning and the story. Five distinct prompt
-contracts live in `js/prompts.js`; four use `responseSchema` for structured JSON output.
+Language REST API. Generative AI is the engine, not a garnish: five distinct prompt contracts in
+`js/prompts.js` drive the analysis, the Q&A, the re-reasoning when challenged, the planning and
+the story. Four use `responseSchema` for structured JSON.
 
-**Without a key the app still works.** Every flow falls back to a pre-computed analysis of the
-sample year, so a reviewer with no key sees the full product rather than an error.
+## 4. Assumptions made
 
-## Design notes against the judging criteria
+1. **The reviewer may not have a Gemini API key.** Every flow therefore falls back to a
+   pre-computed analysis of the sample year, so the whole product is explorable without
+   credentials rather than showing an error screen.
+2. **A single user's year, held client-side.** No backend, no accounts, no database. Entries
+   never leave the browser except as prompt content sent to Gemini, which keeps the privacy
+   story simple and honest.
+3. **"Private" means private from the shared story, not from the analysis.** Private entries
+   still inform the insights the user sees themselves — hiding them would make the analysis
+   wrong. They are excluded only at the sharing boundary.
+4. **Undated material is kept, not dropped.** An entry with no parseable date is assigned a
+   mid-year fallback rather than discarded, because losing data silently is worse than placing
+   it imprecisely.
+5. **Model output is untrusted input.** Cited ids, JSON shape and confidence claims are all
+   verified or repaired before display.
+6. **English-language input**, and a year that fits comfortably in one prompt; the corpus
+   builder caps size and tells the model when its view is partial.
 
-**Code quality.** Nine single-purpose ES modules, no build step and no dependencies.
-Unidirectional data flow: `ingest → store → analysis → ui`. `js/ui.js` is the only module that
-touches the DOM; `js/analysis.js` is the only one that orchestrates; business rules live in
-`privacy.js` and `analysis.js` where they can be tested in isolation.
+## 5. Notes against the evaluation criteria
 
-**Security.** A strict `Content-Security-Policy` meta tag pins `connect-src` to the Gemini
-endpoint alone. The API key is held in memory for the tab's lifetime only — never written to
-`localStorage`, never logged, cleared from the input after use. All rendering goes through
-`textContent`, so a journal entry containing `<script>` is text, not markup. Uploads are
-restricted by extension and capped at 2 MB; all input is length-bounded (`js/config.js`).
-Error paths surface HTTP status codes only, because response bodies can echo user content.
-The prompts instruct the model to treat entries as data, so text inside an upload cannot
-redirect it. Outbound story text is scrubbed of emails, phone numbers and amounts.
+**Code quality.** Nine single-purpose ES modules, no build step, no dependencies,
+unidirectional data flow, every state mutation behind a named action in `store.js`.
 
-**Efficiency.** No framework and no dependencies: the whole app is ~45 KB of source. The demo
-analysis is fetched once and memoised. Table rendering batches into a `DocumentFragment`.
-Requests carry a 45 s `AbortController` timeout and fall back across models rather than
-hanging. The corpus sent to the model is capped and id-tagged so prompts stay small.
+**Security.** A strict `Content-Security-Policy` pins `connect-src` to the Gemini endpoint
+alone. The API key lives in memory for the tab's lifetime only — never in `localStorage`, never
+logged, cleared from the DOM after use. All rendering goes through `textContent`, so a journal
+entry containing `<script>` is text, not markup. Uploads are extension-restricted and capped at
+2 MB; all input is length-bounded. Error paths surface HTTP status codes only, because response
+bodies can echo user content. Prompts instruct the model to treat entries as data, so text
+inside an upload cannot redirect it. Outbound story text is scrubbed of emails, phone numbers
+and amounts.
 
-**Testing.** 17 unit tests over the pure logic — CSV edge cases, date formats, evidence
-verification, the privacy boundary and malformed model output. Runs headless via `npm test`
-and in the browser at `/tests/`. One of them caught a real confidence-grading bug during
-development.
+**Efficiency.** ~45 KB of source, no framework. The demo analysis is memoised; table rendering
+batches into a `DocumentFragment`; toggling one row's privacy updates that row rather than
+re-rendering the table; requests carry a 45 s `AbortController` timeout and fall back across
+models rather than hanging.
 
-**Accessibility.** Semantic landmarks, a skip link, labelled form controls, `aria-selected`
-tabs, `aria-live` status regions so async results are announced, visible focus rings on every
-interactive element, a table `caption`, per-row checkbox labels naming the entry, and
-`prefers-reduced-motion` support. Colour is never the only carrier of meaning — confidence is
-stated in words next to the colour.
+**Testing.** 21 unit tests over the pure logic — CSV edge cases, date formats, evidence
+verification, the privacy boundary, malformed model output, and four regression tests locking
+in bugs found during a self-review pass. Headless via `npm test`, in-browser at `/tests/`.
+
+**Accessibility.** Lighthouse 100. Full WAI-ARIA tab pattern (`tablist`/`tab`/`tabpanel`,
+roving `tabindex`, arrow/Home/End keys), semantic landmarks, skip link, labelled controls,
+`aria-live` regions so async results are announced, `aria-busy` on pending actions, visible
+focus rings, table caption, per-row checkbox labels naming the entry, and
+`prefers-reduced-motion`. Confidence is stated in words as well as colour. The challenge
+control is an inline labelled form, not a `window.prompt()`.
 
 **Problem statement alignment.** All seven requirements in the brief are implemented and
-reachable in one click each from the tab bar; the table above maps each to its module.
+reachable in one click each; the table in §3 maps each to its module.
 
 ## Licence
 

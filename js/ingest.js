@@ -8,6 +8,12 @@ import { LIMITS, ALLOWED_EXT } from './config.js';
 let seq = 0;
 const nextId = () => `e${(++seq).toString().padStart(3, '0')}`;
 
+/**
+ * Restart entry numbering. Must be called whenever the timeline is replaced, or ids drift
+ * out of step with the citations in any analysis already on screen.
+ */
+export const resetIds = () => { seq = 0; };
+
 const ISO = /\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/;
 const DMY = /\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b/;
 

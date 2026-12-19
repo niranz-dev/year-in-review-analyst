@@ -17,12 +17,67 @@ export function el(tag, className, text) {
 
 export function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 
-export function showTab(name) {
-  document.querySelectorAll('.tab').forEach((t) =>
-    t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-  ['data', 'insights', 'ask', 'plan', 'story'].forEach((n) => {
-    $(`#panel-${n}`).hidden = n !== name;
+/* ---------------- tabs: WAI-ARIA pattern with a roving tabindex ---------------- */
+
+const TABS = ['data', 'insights', 'ask', 'plan', 'story'];
+
+export function showTab(name, { focus = false } = {}) {
+  for (const t of document.querySelectorAll('[role="tab"]')) {
+    const selected = t.dataset.tab === name;
+    t.setAttribute('aria-selected', String(selected));
+    // Only the selected tab is in the tab order; arrow keys move between them.
+    t.tabIndex = selected ? 0 : -1;
+    if (selected && focus) t.focus();
+  }
+  for (const n of TABS) $(`#panel-${n}`).hidden = n !== name;
+}
+
+/** Left/Right cycle, Home/End jump - the behaviour a screen-reader user expects. */
+export function onTabKeydown(ev) {
+  const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
+  const action = keys[ev.key];
+  if (action === undefined) return;
+  ev.preventDefault();
+  const current = TABS.indexOf(ev.currentTarget.dataset.tab);
+  const next = action === 'first' ? 0
+    : action === 'last' ? TABS.length - 1
+    : (current + action + TABS.length) % TABS.length;
+  showTab(TABS[next], { focus: true });
+}
+
+/* ---------------- timeline ---------------- */
+
+function entryRow(e) {
+  const tr = el('tr');
+  tr.dataset.id = e.id;
+  if (e.private) tr.className = 'is-private';
+
+  const tdP = el('td');
+  const cb = el('input');
+  cb.type = 'checkbox';
+  cb.checked = e.private;
+  cb.setAttribute('aria-label', `Mark the entry from ${e.date} private`);
+  cb.addEventListener('change', () => {
+    togglePrivate(e.id);
+    // Update just this row. Rebuilding the whole table on one checkbox would be
+    // O(n) work and would also throw away the user's focus position.
+    const fresh = getState().entries.find((x) => x.id === e.id);
+    tr.classList.toggle('is-private', fresh.private);
+    renderPrivacyHint();
+    renderAudit();
   });
+  tdP.append(cb);
+
+  tr.append(tdP, el('td', null, e.date), el('td', null, e.source), el('td', null, e.text));
+  return tr;
+}
+
+export function renderPrivacyHint() {
+  const { entries } = getState();
+  const priv = entries.filter((x) => x.private).length;
+  $('#privHint').textContent = entries.length
+    ? `— ${priv} of ${entries.length} marked private and held back from the shareable story`
+    : '';
 }
 
 export function renderEntries() {
@@ -30,36 +85,21 @@ export function renderEntries() {
   const body = $('#entryBody');
   clear(body);
   const frag = document.createDocumentFragment();
-
-  for (const e of entries) {
-    const tr = el('tr');
-    if (e.private) tr.className = 'is-private';
-
-    const tdP = el('td');
-    const cb = el('input');
-    cb.type = 'checkbox';
-    cb.checked = e.private;
-    cb.setAttribute('aria-label', `Mark the entry from ${e.date} private`);
-    cb.addEventListener('change', () => { togglePrivate(e.id); renderEntries(); renderAudit(); });
-    tdP.append(cb);
-
-    tr.append(tdP, el('td', null, e.date), el('td', null, e.source), el('td', null, e.text));
-    frag.append(tr);
-  }
+  for (const e of entries) frag.append(entryRow(e));
   body.append(frag);
-
-  const priv = entries.filter((x) => x.private).length;
-  $('#privHint').textContent = entries.length
-    ? `— ${priv} of ${entries.length} marked private and held back from the shareable story`
-    : '';
+  renderPrivacyHint();
 }
+
+/* ---------------- insights ---------------- */
 
 export function renderEnergy() {
   const { energy } = getState();
   const box = $('#energyChart');
   clear(box);
-  if (!energy.length) { box.append(el('span', 'muted', 'Run the analysis to see your year month by month.')); return; }
-
+  if (!energy.length) {
+    box.append(el('span', 'muted', 'Run the analysis to see your year month by month.'));
+    return;
+  }
   const max = Math.max(...energy.map((m) => Math.abs(m.score)), 1);
   for (const m of energy) {
     const bar = el('div', `bar${m.score < 0 ? ' drain' : ''}`);
@@ -72,7 +112,50 @@ export function renderEnergy() {
   }
 }
 
-/** One card per insight: claim, confidence, honest caveat, the real entries, and the controls. */
+/**
+ * The challenge control. An inline form rather than window.prompt(): prompt() blocks the
+ * main thread, cannot be styled or labelled, and is suppressed outright in sandboxed frames.
+ */
+function challengeForm(insight, onSubmit, trigger) {
+  const form = el('form', 'challenge');
+  const id = `objection-${insight.id}`;
+
+  const label = el('label', 'block', 'What do you think is wrong about this?');
+  label.htmlFor = id;
+
+  const box = el('textarea');
+  box.id = id;
+  box.rows = 3;
+  box.value = 'This reads the cause backwards — ';
+
+  const row = el('div', 'cardrow');
+  const send = el('button', 'primary', 'Rethink it');
+  send.type = 'submit';
+  const cancel = el('button', 'ghost', 'Cancel');
+  cancel.type = 'button';
+  row.append(send, cancel);
+
+  const close = () => {
+    form.remove();
+    trigger.hidden = false;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus();
+  };
+  cancel.addEventListener('click', close);
+  form.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const text = box.value.trim();
+    if (!text) { box.focus(); return; }
+    send.disabled = true;
+    send.textContent = 'Rethinking…';
+    onSubmit(text);
+  });
+
+  form.append(label, box, row);
+  return { form, focus: () => { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } };
+}
+
 export function renderInsights({ onChallenge }) {
   const { insights, entries } = getState();
   const list = $('#insightList');
@@ -82,7 +165,7 @@ export function renderInsights({ onChallenge }) {
   const byId = new Map(entries.map((e) => [e.id, e]));
 
   for (const ins of insights) {
-    const card = el('div', 'card');
+    const card = el('article', 'card');
     card.append(el('div', `kind${ins.kind === 'blind-spot' ? ' blind' : ''}`, ins.kind.replace('-', ' ')));
 
     const h = el('h4', null, ins.title);
@@ -111,13 +194,23 @@ export function renderInsights({ onChallenge }) {
     const row = el('div', 'cardrow');
     const btn = el('button', null, 'I disagree with this');
     btn.type = 'button';
-    btn.addEventListener('click', () => onChallenge(ins));
+    btn.setAttribute('aria-expanded', 'false');
     row.append(btn);
     card.append(row);
+
+    btn.addEventListener('click', () => {
+      const { form, focus } = challengeForm(ins, (text) => onChallenge(ins, text), btn);
+      btn.hidden = true;
+      btn.setAttribute('aria-expanded', 'true');
+      card.append(form);
+      focus();
+    });
 
     list.append(card);
   }
 }
+
+/* ---------------- chat, plan, story ---------------- */
 
 export function pushMessage(role, text) {
   const log = $('#chatLog');
@@ -135,7 +228,7 @@ export function renderPlan(plan) {
   out.append(el('div', 'summary', `Capacity check — ${plan.capacityNote}`));
 
   for (const g of plan.goals) {
-    const box = el('div', 'goal');
+    const box = el('section', 'goal');
     box.append(el('h4', null, g.goal), el('p', null, g.why));
     box.append(el('p', 'muted', `First step this week: ${g.firstStep}`));
     const ol = el('ol');
@@ -145,7 +238,7 @@ export function renderPlan(plan) {
     out.append(box);
   }
 
-  const drop = el('div', 'goal');
+  const drop = el('section', 'goal');
   drop.append(el('h4', null, 'Deliberately not doing'));
   const ul = el('ul');
   plan.notDoing.forEach((n) => ul.append(el('li', null, n)));
@@ -179,5 +272,6 @@ export function renderStory(text) {
 
 export function setBusy(button, busy, idleLabel) {
   button.disabled = busy;
+  button.setAttribute('aria-busy', String(busy));
   button.textContent = busy ? 'Working…' : idleLabel;
 }

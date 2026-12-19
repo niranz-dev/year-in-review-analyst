@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta name="description" content="A GenAI year-in-review analyst that ties every insight to specific evidence, admits when evidence is thin, and keeps private entries out of what you share." />
 <title>Year-in-Review Analyst</title>
 <link rel="icon" href="data:," />
 <link rel="stylesheet" href="css/styles.css" />
@@ -30,18 +31,18 @@
   Without a key the app runs on a pre-computed analysis so every screen is still explorable.
 </p>
 
-<nav class="tabs" aria-label="Workflow steps">
-  <button class="tab" data-tab="data"      aria-selected="true"  type="button">1 · Your year</button>
-  <button class="tab" data-tab="insights"  aria-selected="false" type="button">2 · Insights</button>
-  <button class="tab" data-tab="ask"       aria-selected="false" type="button">3 · Ask anything</button>
-  <button class="tab" data-tab="plan"      aria-selected="false" type="button">4 · Year ahead</button>
-  <button class="tab" data-tab="story"     aria-selected="false" type="button">5 · Share</button>
-</nav>
+<div class="tabs" role="tablist" aria-label="Workflow steps">
+  <button class="tab" role="tab" id="tab-data"     data-tab="data"     aria-controls="panel-data"     aria-selected="true"  tabindex="0"  type="button">1 · Your year</button>
+  <button class="tab" role="tab" id="tab-insights" data-tab="insights" aria-controls="panel-insights" aria-selected="false" tabindex="-1" type="button">2 · Insights</button>
+  <button class="tab" role="tab" id="tab-ask"      data-tab="ask"      aria-controls="panel-ask"      aria-selected="false" tabindex="-1" type="button">3 · Ask anything</button>
+  <button class="tab" role="tab" id="tab-plan"     data-tab="plan"     aria-controls="panel-plan"     aria-selected="false" tabindex="-1" type="button">4 · Year ahead</button>
+  <button class="tab" role="tab" id="tab-story"    data-tab="story"    aria-controls="panel-story"    aria-selected="false" tabindex="-1" type="button">5 · Share</button>
+</div>
 
 <main id="main">
 
   <!-- 1 · INGEST -->
-  <section id="panel-data" class="panel" aria-labelledby="h-data">
+  <section id="panel-data" class="panel" role="tabpanel" tabindex="0" aria-labelledby="tab-data">
     <h2 id="h-data">Bring whatever you have</h2>
     <p class="lede">Journal notes, calendar exports, expense or activity CSVs, project logs, retrospectives.
       Mixed formats are fine — they get normalised into one timeline.</p>
@@ -75,7 +76,7 @@
   </section>
 
   <!-- 2 · INSIGHTS -->
-  <section id="panel-insights" class="panel" hidden aria-labelledby="h-insights">
+  <section id="panel-insights" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-insights">
     <h2 id="h-insights">What actually happened</h2>
     <div class="row">
       <button id="runAnalysis" class="primary" type="button">Analyse my year</button>
@@ -86,7 +87,7 @@
   </section>
 
   <!-- 3 · ASK -->
-  <section id="panel-ask" class="panel" hidden aria-labelledby="h-ask">
+  <section id="panel-ask" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-ask">
     <h2 id="h-ask">Ask anything about your year</h2>
     <div class="chips" id="suggestedQs"></div>
     <div id="chatLog" class="chat" role="log" aria-live="polite" aria-label="Conversation about your year"></div>
@@ -99,7 +100,7 @@
   </section>
 
   <!-- 4 · PLAN -->
-  <section id="panel-plan" class="panel" hidden aria-labelledby="h-plan">
+  <section id="panel-plan" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-plan">
     <h2 id="h-plan">A realistic plan for next year</h2>
     <p class="lede">Built from the insights you kept — and capped by the capacity your own data shows.</p>
     <button id="buildPlan" class="primary" type="button">Draft the plan</button>
@@ -108,7 +109,7 @@
   </section>
 
   <!-- 5 · STORY -->
-  <section id="panel-story" class="panel" hidden aria-labelledby="h-story">
+  <section id="panel-story" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-story">
     <h2 id="h-story">Shareable year-in-review</h2>
     <div id="privacyAudit" class="audit" role="status" aria-live="polite"></div>
     <button id="buildStory" class="primary" type="button">Generate story</button>
