@@ -33,13 +33,26 @@ a{color:var(--blue-dark)}
 /* Backdrop: the squares, braces and green-to-yellow of PromptWars, fading out by mid-screen.
    Only transforms are animated, so the browser can move the shapes without redrawing the page. */
 body{position:relative;overflow-x:clip}
-.backdrop{position:absolute;inset:0 0 auto;z-index:-1;height:max(600px,68vh);overflow:hidden;
+.backdrop,.shapes{position:absolute;inset:0 0 auto;height:max(600px,68vh);overflow:hidden;pointer-events:none}
+.shapes{z-index:-1}
+.backdrop{z-index:-2;will-change:transform;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E"),
     radial-gradient(46rem 30rem at 8% -4%,rgba(91,220,108,.5),transparent 72%),
     radial-gradient(46rem 30rem at 94% -4%,rgba(255,212,39,.5),transparent 72%),
     linear-gradient(#dfe5fc,var(--page));
   -webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
+/* Sharp at the corners, melting into a glossy blur behind the cards. Nothing moves in here, so
+   the blur is drawn once. The moving shapes sit in a layer of their own. */
+.backdrop::before,.backdrop::after{content:"";position:absolute;inset:0}
+.backdrop::before{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320' fill='none' stroke='%232f5be7' stroke-opacity='.2' stroke-width='1.5'%3E%3Cpath d='M24 36h86v86H24zM128 96h26v26h-26zM200 20h132v132H200zM60 178h54v54H60zM258 196h72v72h-72zM176 232h20v20h-20z'/%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse 50% 80% at 50% 42%,transparent 62%,#000 100%);mask-image:radial-gradient(ellipse 50% 80% at 50% 42%,transparent 62%,#000 100%)}
+.backdrop::after{
+  background:
+    radial-gradient(50% 34% at 50% 0,rgba(255,255,255,.75),transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='320'%3E%3Cpath fill='%235bdc6c' fill-opacity='.55' d='M24 36h86v86H24zM258 196h72v72h-72z'/%3E%3Cpath fill='%23ffd427' fill-opacity='.55' d='M200 20h110v110H200z'/%3E%3Cpath fill='%232f5be7' fill-opacity='.32' d='M60 178h70v70H60zM128 96h40v40h-40z'/%3E%3C/svg%3E");
+  filter:blur(16px) saturate(1.2);
+  -webkit-mask-image:radial-gradient(ellipse 48% 78% at 50% 42%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 48% 78% at 50% 42%,#000 50%,transparent 100%)}
 .shape{position:absolute;overflow:visible;animation:drift 16s ease-in-out infinite alternate}
 .shape-1{left:1.5%;top:132px;width:92px;color:rgba(47,91,231,.5)}
 .shape-2{left:.8%;top:330px;width:84px;color:#f0b400;animation-duration:19s}
@@ -57,7 +70,7 @@ body{position:relative;overflow-x:clip}
 /* Header */
 .shell,main,.foot{width:min(1304px,100%);margin-inline:auto}
 .shell{position:sticky;top:0;z-index:20;padding:20px var(--pad) 0}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:12px 16px 12px 20px;background:var(--card);border-radius:var(--r);box-shadow:0 10px 30px rgba(40,52,110,.1)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:12px 16px 12px 20px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.8);border-radius:var(--r);box-shadow:0 10px 30px rgba(40,52,110,.12);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{display:block;flex:none;width:46px;height:46px}
 h1{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
