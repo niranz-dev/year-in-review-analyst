@@ -97,17 +97,26 @@ export function renderEnergy() {
   const box = $('#energyChart');
   clear(box);
   if (!energy.length) {
-    box.append(el('span', 'muted', 'Run the analysis to see your year month by month.'));
+    box.append(el('span', 'empty', 'Run the analysis to see your year month by month.'));
     return;
   }
+  // Diverging around a zero baseline: draining months read down, energising months up.
+  // A single-direction bar chart would hide the sign, which is the whole point here.
   const max = Math.max(...energy.map((m) => Math.abs(m.score)), 1);
   for (const m of energy) {
-    const bar = el('div', `bar${m.score < 0 ? ' drain' : ''}`);
-    const fill = el('i');
-    fill.style.height = `${Math.max(6, (Math.abs(m.score) / max) * 100)}%`;
     const label = MONTHS.includes(m.month) ? m.month : String(m.month).slice(0, 3);
+    const pct = `${Math.max(7, (Math.abs(m.score) / max) * 100)}%`;
+
+    const bar = el('div', 'bar');
     bar.title = `${label}: ${m.score > 0 ? '+' : ''}${m.score} — ${m.note}`;
-    bar.append(fill, el('span', null, label));
+
+    const top = el('div', 'half top');
+    const bot = el('div', 'half bot');
+    const fill = el('i');
+    fill.style.height = pct;
+    (m.score >= 0 ? top : bot).append(fill);
+
+    bar.append(top, bot, el('span', null, label));
     box.append(bar);
   }
 }
@@ -175,7 +184,8 @@ export function renderInsights({ onChallenge }) {
     if (ins.thinEvidence) card.append(el('p', 'thin', `Thin evidence — ${ins.thinEvidence}`));
 
     const ev = el('div', 'evidence');
-    ev.append(el('strong', null, `Based on ${ins.evidenceIds.length} entr${ins.evidenceIds.length > 1 ? 'ies' : 'y'}:`));
+    ev.append(el('strong', null,
+      `Gemini cited ${ins.evidenceIds.length} entr${ins.evidenceIds.length > 1 ? 'ies' : 'y'} · each one verified:`));
     const ul = el('ul');
     for (const id of ins.evidenceIds) {
       const e = byId.get(id);

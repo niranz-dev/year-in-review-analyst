@@ -16,7 +16,10 @@
 <header class="topbar">
   <div class="brand">
     <span class="dot" aria-hidden="true"></span>
-    <h1>Year-in-Review Analyst</h1>
+    <div>
+      <h1>Year-in-Review Analyst</h1>
+      <p class="byline">Generative AI reads your year · <span id="engineName">Gemini</span></p>
+    </div>
   </div>
   <div class="keybox">
     <label for="apikey">Gemini API key</label>
@@ -78,6 +81,8 @@
   <!-- 2 · INSIGHTS -->
   <section id="panel-insights" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-insights">
     <h2 id="h-insights">What actually happened</h2>
+    <p class="lede">Gemini reads the whole timeline and reports what it finds — then every citation
+      it returns is checked against your real entries before you see it.</p>
     <div class="row">
       <button id="runAnalysis" class="primary" type="button">Analyse my year</button>
       <span id="analysisState" class="muted" role="status" aria-live="polite"></span>
@@ -89,6 +94,7 @@
   <!-- 3 · ASK -->
   <section id="panel-ask" class="panel" role="tabpanel" tabindex="0" hidden aria-labelledby="tab-ask">
     <h2 id="h-ask">Ask anything about your year</h2>
+    <p class="lede">Answers are generated from your entries only, and end with the entry ids they relied on.</p>
     <div class="chips" id="suggestedQs"></div>
     <div id="chatLog" class="chat" role="log" aria-live="polite" aria-label="Conversation about your year"></div>
     <form id="askForm" class="askrow">

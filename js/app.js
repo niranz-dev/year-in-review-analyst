@@ -14,10 +14,15 @@ const SUGGESTED = [
   'How did the promotion happen?',
 ];
 
-function note(sel, text, isError = false) {
+/**
+ * Status line. `thinking` marks the stretch where the model is generating, so the
+ * wait reads as the assistant working rather than the page having stalled.
+ */
+function note(sel, text, { error = false, thinking = false } = {}) {
   const n = U.$(sel);
   n.textContent = text;
-  n.classList.toggle('err', isError);
+  n.classList.toggle('err', error);
+  n.classList.toggle('thinking', thinking);
 }
 
 /* ---------- 1 · ingest ---------- */
@@ -48,7 +53,7 @@ async function loadSampleYear() {
     afterIngest();
     clearDerivedViews();
   } catch (err) {
-    note('#ingestSummary', `Could not load the sample year: ${err.message}`, true);
+    note('#ingestSummary', `Could not load the sample year: ${err.message}`, { error: true });
   }
 }
 
@@ -64,7 +69,7 @@ U.$('#fileInput').addEventListener('change', async (ev) => {
   ev.target.value = '';
   afterIngest();
   if (problems.length) {
-    note('#ingestSummary', `${describe(getState().entries).line} Skipped: ${problems.join('; ')}`, true);
+    note('#ingestSummary', `${describe(getState().entries).line} Skipped: ${problems.join('; ')}`, { error: true });
   }
 });
 
@@ -97,8 +102,9 @@ U.$('#savekey').addEventListener('click', async (ev) => {
     const model = await verifyKey(key);
     if (model) {
       set({ apiKey: key, model, demo: false });
-      pill.textContent = `Live · ${model}`;
+      pill.textContent = 'Live';
       pill.className = 'pill pill-ok';
+      U.$('#engineName').textContent = model;
     } else {
       set({ apiKey: '', model: null, demo: true });
       pill.textContent = 'Key rejected · demo mode';
@@ -113,7 +119,7 @@ U.$('#savekey').addEventListener('click', async (ev) => {
 /* ---------- 2 · insights ---------- */
 
 async function onChallenge(insight, objection) {
-  note('#analysisState', 'Rethinking that conclusion…');
+  note('#analysisState', 'Gemini is rethinking that conclusion…', { thinking: true });
   try {
     await A.challenge(insight.id, objection);
     U.renderInsights({ onChallenge });
@@ -121,16 +127,16 @@ async function onChallenge(insight, objection) {
     note('#analysisState', 'Conclusion revised — the change is recorded on the card.');
   } catch (err) {
     U.renderInsights({ onChallenge });
-    note('#analysisState', err.message, true);
+    note('#analysisState', err.message, { error: true });
   }
 }
 
 U.$('#runAnalysis').addEventListener('click', async (ev) => {
   const btn = ev.currentTarget;
-  if (!getState().entries.length) return note('#analysisState', 'Load some entries on step 1 first.', true);
+  if (!getState().entries.length) return note('#analysisState', 'Load some entries on step 1 first.', { error: true });
 
   U.setBusy(btn, true);
-  note('#analysisState', 'Reading your year…');
+  note('#analysisState', 'Gemini is reading your year…', { thinking: true });
   try {
     const { live } = await A.analyseYear();
     U.renderEnergy();
@@ -142,7 +148,7 @@ U.$('#runAnalysis').addEventListener('click', async (ev) => {
       : live ? `Analysed from your entries — ${n} conclusions, each linked to the entries behind it.`
              : 'Demo analysis — add a key for a live read of your own data.');
   } catch (err) {
-    note('#analysisState', err.message, true);
+    note('#analysisState', err.message, { error: true });
   } finally {
     U.setBusy(btn, false, 'Analyse my year');
   }
@@ -187,12 +193,12 @@ for (const q of SUGGESTED) {
 U.$('#buildPlan').addEventListener('click', async (ev) => {
   const btn = ev.currentTarget;
   U.setBusy(btn, true);
-  note('#planState', 'Turning conclusions into something keepable…');
+  note('#planState', 'Gemini is turning the conclusions into something keepable…', { thinking: true });
   try {
     U.renderPlan(await A.makePlan());
     note('#planState', '');
   } catch (err) {
-    note('#planState', err.message, true);
+    note('#planState', err.message, { error: true });
   } finally {
     U.setBusy(btn, false, 'Draft the plan');
   }
@@ -204,12 +210,12 @@ U.$('#buildStory').addEventListener('click', async (ev) => {
   const btn = ev.currentTarget;
   U.setBusy(btn, true);
   U.renderAudit();
-  note('#storyState', 'Writing from public entries only…');
+  note('#storyState', 'Gemini is writing from public entries only…', { thinking: true });
   try {
     U.renderStory(await A.makeStory());
     note('#storyState', '');
   } catch (err) {
-    note('#storyState', err.message, true);
+    note('#storyState', err.message, { error: true });
   } finally {
     U.setBusy(btn, false, 'Generate story');
   }
@@ -217,9 +223,9 @@ U.$('#buildStory').addEventListener('click', async (ev) => {
 
 U.$('#copyStory').addEventListener('click', async () => {
   const { story } = getState();
-  if (!story) return note('#storyState', 'Generate the story first.', true);
+  if (!story) return note('#storyState', 'Generate the story first.', { error: true });
   try { await navigator.clipboard.writeText(story); note('#storyState', 'Copied.'); }
-  catch { note('#storyState', 'Clipboard blocked — select the text and copy manually.', true); }
+  catch { note('#storyState', 'Clipboard blocked — select the text and copy manually.', { error: true }); }
 });
 
 /* ---------- tabs ---------- */
