@@ -161,7 +161,8 @@ tbody tr{transition:background .12s var(--ease)}
 tbody tr:hover{background:var(--accent-wash)}
 td:nth-child(2){color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 td:nth-child(3){color:var(--text-3);font-size:12px}
-tr.is-private td{opacity:.5}
+/* Tinted, not faded: opacity pushed this text below WCAG AA. */
+tr.is-private td{background:var(--s3);color:var(--text-3)}
 tr.is-private td:last-child{text-decoration:line-through}
 input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
 
@@ -276,7 +277,7 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:po
 }
 
 /* ── key gate ────────────────────────────────────────────────────────────── */
-.gate{margin:18px 28px 0;padding:18px 22px;background:var(--accent-wash);
+.gate{margin:18px 28px;padding:18px 22px;background:var(--accent-wash);
   border:1px solid var(--accent-line);border-radius:var(--r-lg);max-width:76ch}
 .gate h2{font-size:17px;color:var(--accent);margin-bottom:6px}
 .gate p{font-size:13.6px;color:var(--text-2);line-height:1.6;max-width:70ch}

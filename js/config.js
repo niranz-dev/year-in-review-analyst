@@ -2,7 +2,7 @@
 export const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /** Tried in order; the first model the account can reach wins. */
-export const MODEL_CANDIDATES = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+export const MODEL_CANDIDATES = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
 /** Hard caps. They bound memory, request size and cost, and block oversized uploads. */
 export const LIMITS = Object.freeze({
@@ -12,9 +12,9 @@ export const LIMITS = Object.freeze({
   maxEntryChars: 2000,
   maxPasteChars: 200_000,
   evidencePerInsight: 4,
-  requestTimeoutMs: 45_000,
+  requestTimeoutMs: 90_000,
 });
 
-export const ALLOWED_EXT = ['txt', 'md', 'csv', 'json', 'log'];
+export const ALLOWED_EXT = ['txt', 'md', 'csv', 'json', 'log', 'ics'];
 
 export const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

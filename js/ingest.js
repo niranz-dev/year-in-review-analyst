@@ -22,7 +22,11 @@ export function findDate(text, fallback = '2026-07-01') {
   const iso = ISO.exec(text);
   if (iso) return `${iso[1]}-${pad(iso[2])}-${pad(iso[3])}`;
   const dmy = DMY.exec(text);
-  if (dmy) return `${dmy[3]}-${pad(dmy[2])}-${pad(dmy[1])}`;
+  if (dmy) {
+    // Day-first, unless the second number cannot be a month (US-style exports).
+    const [day, month] = Number(dmy[2]) > 12 ? [dmy[2], dmy[1]] : [dmy[1], dmy[2]];
+    return `${dmy[3]}-${pad(month)}-${pad(day)}`;
+  }
   return fallback;
 }
 const pad = (n) => String(n).padStart(2, '0');
@@ -82,8 +86,22 @@ export function fromJson(raw, source) {
     const date = o.date || o.day || o.when || o.start;
     const text = o.text || o.note || o.summary || o.title || o.description
       || Object.entries(o).filter(([k]) => k !== 'date').map(([k, v]) => `${k}: ${v}`).join(' · ');
-    const entry = makeEntry({ date: date ? findDate(String(date)) : undefined, source, kind: o.kind || 'record', text });
+    const entry = makeEntry({ date: date ? findDate(String(date)) : undefined, source: o.source || source, kind: o.kind || 'record', text });
     return o.private ? { ...entry, private: true } : entry;
+  });
+}
+
+/** iCalendar export (Google, Apple, Outlook): one entry per event. */
+export function fromIcs(raw, source) {
+  const unfolded = raw.replace(/\r?\n[ \t]/g, '');   // RFC 5545 folds long lines
+  const field = (block, name) => {
+    const hit = block.match(new RegExp(`^${name}[^:\\n]*:(.*)$`, 'm'));
+    return hit ? hit[1].replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim() : '';
+  };
+  return unfolded.split('BEGIN:VEVENT').slice(1).flatMap((block) => {
+    const d = /^(\d{4})(\d{2})(\d{2})/.exec(field(block, 'DTSTART'));
+    const text = [field(block, 'SUMMARY'), field(block, 'DESCRIPTION')].filter(Boolean).join(' — ');
+    return text ? [makeEntry({ date: d ? d.slice(1).join('-') : undefined, source, kind: 'event', text })] : [];
   });
 }
 
@@ -110,6 +128,7 @@ export async function ingestFile(file) {
   const source = file.name;
   if (ext === 'csv') return fromCsv(raw, source);
   if (ext === 'json') return fromJson(raw, source);
+  if (ext === 'ics') return fromIcs(raw, source);
   return fromText(raw, source);
 }
 

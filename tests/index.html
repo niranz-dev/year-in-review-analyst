@@ -20,7 +20,7 @@ const results = document.getElementById('results');
 let pass = 0, fail = 0;
 for (const { name, fn } of suite) {
   const row = document.createElement('p');
-  try { fn(); pass++; row.textContent = `PASS  ${name}`; row.style.color = 'var(--accent)'; }
+  try { await fn(); pass++; row.textContent = `PASS  ${name}`; row.style.color = 'var(--accent)'; }
   catch (err) { fail++; row.className = 'err'; row.textContent = `FAIL  ${name} — ${err.message}`; row.style.whiteSpace = 'pre-wrap'; }
   results.append(row);
 }

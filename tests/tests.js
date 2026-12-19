@@ -1,10 +1,10 @@
 /** Unit tests for the pure logic: parsing, evidence verification and the privacy boundary. */
-import { parseCsvRows, fromCsv, fromJson, fromText, findDate, describe, resetIds } from '../js/ingest.js';
+import { parseCsvRows, fromCsv, fromJson, fromText, findDate, describe, resetIds, fromIcs } from '../js/ingest.js';
 import { corpus } from '../js/prompts.js';
 import { getState } from '../js/store.js';
 import { scrub, shareableInsights, publicEntries } from '../js/privacy.js';
 import { safeJson } from '../js/gemini.js';
-import { verifyInsights } from '../js/analysis.js';
+import { verifyInsights, challenge } from '../js/analysis.js';
 import { set, reset } from '../js/store.js';
 
 export const suite = [];
@@ -171,4 +171,35 @@ test('corpus passes everything through when it fits', () => {
   const out = corpus(entries, 10_000);
   ok(out.includes('[e001]'));
   ok(!out.includes('[NOTE]'), 'no omission note when nothing was omitted');
+});
+
+test('iCalendar exports become one dated entry per event', () => {
+  const out = fromIcs('BEGIN:VEVENT\r\nDTSTART;TZID=Asia/Kolkata:20260314T090000\r\nSUMMARY:Launch\\, at\r\n  last\r\nEND:VEVENT', 'cal.ics');
+  eq(out.length, 1);
+  eq([out[0].date, out[0].text], ['2026-03-14', 'Launch, at last']);
+});
+
+test('US-style dates do not produce an impossible month', () => {
+  eq(findDate('03/14/2026 coffee'), '2026-03-14');
+});
+
+test('REGRESSION: a private entry cited fifth still blocks the insight from sharing', () => {
+  reset();
+  const entries = [1, 2, 3, 4, 5].map((n) => ({ id: `e00${n}`, date: '2026-01-01', source: 's', text: 't', private: n === 5 }));
+  set({ entries });
+  const checked = verifyInsights([{ id: 'i1', title: 'x', confidence: 'high', evidenceIds: entries.map((e) => e.id) }]);
+  eq(shareableInsights(checked, entries).kept, []);
+});
+
+test('REGRESSION: a challenge whose revision cites nothing real is refused', async () => {
+  reset();
+  const entries = [{ id: 'e001', date: '2026-01-01', source: 's', text: 't', private: false }];
+  set({ apiKey: 'test', entries, insights: [{ id: 'i1', title: 'original', detail: 'd', evidenceIds: ['e001'], revisions: [] }] });
+  const realFetch = globalThis.fetch;
+  const reply = JSON.stringify({ title: 'new', detail: 'd', confidence: 'high', thinEvidence: '', evidenceIds: ['e999'], whatChanged: 'x' });
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: reply }] } }] }) });
+  let message = '';
+  try { await challenge('i1', 'I disagree'); } catch (err) { message = err.message; } finally { globalThis.fetch = realFetch; set({ apiKey: '' }); }
+  ok(message.includes('original stands'), 'an unsupported revision must not replace the insight');
+  eq(getState().insights[0].title, 'original');
 });

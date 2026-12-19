@@ -91,30 +91,29 @@ U.$('#clearAll').addEventListener('click', () => {
 /* ---------- key ---------- */
 
 U.$('#savekey').addEventListener('click', async (ev) => {
+  const btn = ev.currentTarget;   // read now: currentTarget is null once the handler awaits
   const input = U.$('#apikey');
   const key = input.value.trim();
   const pill = U.$('#keystate');
   if (!key) return;
 
-  U.setBusy(ev.currentTarget, true);
+  input.value = '';               // never leave the key sitting in the DOM
+  U.setBusy(btn, true);
   pill.textContent = 'Checking…';
   try {
     const model = await verifyKey(key);
-    if (model) {
-      set({ apiKey: key, model });
-      pill.textContent = `Connected · ${model}`;
-      pill.className = 'pill pill-ok';
-      U.$('#engineName').textContent = model;
-      U.$('#keyGate').hidden = true;
-    } else {
-      set({ apiKey: '', model: null });
-      pill.textContent = 'Key rejected';
-      pill.className = 'pill pill-warn';
-      U.$('#keyGate').hidden = false;
-    }
+    set({ apiKey: key, model });
+    pill.textContent = `Connected · ${model}`;
+    pill.className = 'pill pill-ok';
+    U.$('#engineName').textContent = model;
+    U.$('#keyGate').hidden = true;
+  } catch (err) {
+    set({ apiKey: '', model: null });
+    pill.textContent = `Not connected · ${err.message}`;
+    pill.className = 'pill pill-warn';
+    U.$('#keyGate').hidden = false;
   } finally {
-    U.setBusy(ev.currentTarget, false, 'Use key');
-    input.value = '';     // never leave the key sitting in the DOM
+    U.setBusy(btn, false, 'Use key');
   }
 });
 

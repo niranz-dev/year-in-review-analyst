@@ -9,7 +9,6 @@ import { generate } from './gemini.js';
 import * as P from './prompts.js';
 import { getState, set, resolveEvidence } from './store.js';
 import { publicEntries, shareableInsights, scrub } from './privacy.js';
-import { LIMITS } from './config.js';
 
 export class NeedsKeyError extends Error {
   constructor() {
@@ -47,7 +46,7 @@ export function verifyInsights(insights) {
       return {
         ...ins,
         id: ins.id || `i${i}`,
-        evidenceIds: real.slice(0, LIMITS.evidencePerInsight),
+        evidenceIds: real,   // keep every id: the privacy check must see all of them
         confidence,
         thinEvidence: confidence === 'high' ? '' : thinEvidence,
         revisions: ins.revisions || [],
@@ -80,15 +79,16 @@ export async function challenge(insightId, objection) {
 
   const revised = await generate(P.challengePrompt(entries, target, objection), P.challengeSchema);
 
-  const merged = {
+  // A revision has to clear the same evidence check as a first-pass insight.
+  const [merged] = verifyInsights([{
     ...target,
     ...revised,
-    evidenceIds: resolveEvidence(revised.evidenceIds || target.evidenceIds).map((e) => e.id),
     revisions: [
       ...target.revisions,
       { was: target.title, objection, whatChanged: revised.whatChanged },
     ],
-  };
+  }]);
+  if (!merged) throw new Error('The revision cited no real entries, so the original stands.');
   set({ insights: insights.map((i) => (i.id === insightId ? merged : i)) });
   return merged;
 }

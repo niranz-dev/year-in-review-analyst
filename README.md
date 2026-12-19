@@ -5,7 +5,7 @@ and refuses to bluff when the evidence is thin.
 
 **Live:** https://niranz-dev.github.io/year-in-review-analyst/
 
-**No build step · no dependencies · 21 unit tests · Lighthouse Accessibility 100 / Best Practices 100**
+**No build step · no dependencies · 25 unit tests · Lighthouse Accessibility 100 / Best Practices 100**
 
 ---
 
@@ -50,7 +50,8 @@ if (dropped > 0) confidence = confidence === 'high' ? 'medium' : 'low';
 
 An insight whose citations are entirely hallucinated never reaches the screen. One that is
 partly hallucinated is downgraded and labelled. The privacy boundary works the same way —
-enforced before the model is ever called:
+enforced before the story call is made. Private entries are
+never in that prompt, and a conclusion citing one is dropped first:
 
 ```js
 // js/privacy.js — shareable only if every entry behind it is public
@@ -73,7 +74,7 @@ they can be tested without a browser.
 
 | # | Flow | Implementation |
 |---|------|----------------|
-| 1 | **Ingest anything** — journals, calendar exports, expense/activity CSVs, project logs, retrospectives, pasted notes, normalised into one timeline | `js/ingest.js` |
+| 1 | **Ingest anything** — journals, calendar exports (`.ics` or CSV), expense/activity CSVs, project logs, retrospectives, pasted notes, normalised into one timeline | `js/ingest.js` |
 | 2 | **GenAI analysis** — patterns, turning points, blind spots, month-by-month energy | `js/prompts.js`, `analyseYear()` |
 | 3 | **Evidence links** — every claim shows the real entries behind it | `verifyInsights()` |
 | 4 | **Honest uncertainty** — confidence re-graded from surviving evidence, caveats shown | `verifyInsights()` |
@@ -97,16 +98,16 @@ exercise all seven flows immediately without writing a journal first. Replace it
 files at any time — it is sample input, never sample output.
 
 ```bash
-npm test                              # 21 unit tests, no dependencies
+npm test                              # 25 unit tests, no dependencies
 open http://localhost:8000/tests/     # same suite in the browser
 ```
 
 ### GenAI
 
-Google **Gemini** (`gemini-2.5-flash`, falling back to `gemini-2.0-flash`) via the Generative
+Google **Gemini** (`gemini-3.6-flash`, falling back to `gemini-3.5-flash-lite` and `gemini-flash-latest`) via the Generative
 Language REST API. Generative AI is the engine, not a garnish: five distinct prompt contracts in
 `js/prompts.js` drive the analysis, the Q&A, the re-reasoning when challenged, the planning and
-the story. Four use `responseSchema` for structured JSON.
+the story. Three use `responseSchema` for structured JSON.
 
 ## 4. Assumptions made
 
@@ -142,13 +143,13 @@ bodies can echo user content. Prompts instruct the model to treat entries as dat
 inside an upload cannot redirect it. Outbound story text is scrubbed of emails, phone numbers
 and amounts.
 
-**Efficiency.** ~45 KB of source, no framework. The demo analysis is memoised; table rendering
+**Efficiency.** ~67 KB of source, no framework. Table rendering
 batches into a `DocumentFragment`; toggling one row's privacy updates that row rather than
-re-rendering the table; requests carry a 45 s `AbortController` timeout and fall back across
+re-rendering the table; requests carry a 90 s `AbortController` timeout and fall back across
 models rather than hanging.
 
-**Testing.** 21 unit tests over the pure logic — CSV edge cases, date formats, evidence
-verification, the privacy boundary, malformed model output, and four regression tests locking
+**Testing.** 25 unit tests over the pure logic — CSV edge cases, date formats, evidence
+verification, the privacy boundary, malformed model output, with regression tests locking
 in bugs found during a self-review pass. Headless via `npm test`, in-browser at `/tests/`.
 
 **Accessibility.** Lighthouse 100. Full WAI-ARIA tab pattern (`tablist`/`tab`/`tabpanel`,

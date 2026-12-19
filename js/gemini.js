@@ -8,8 +8,8 @@ async function callOnce(model, apiKey, prompt, schema, signal) {
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
-      temperature: 0.4,
-      maxOutputTokens: 4096,
+      // Thinking tokens count against this cap; a tight one truncates the JSON mid-object.
+      maxOutputTokens: 32_768,
       ...(schema ? { responseMimeType: 'application/json', responseSchema: schema } : {}),
     },
   };
@@ -73,17 +73,21 @@ export function safeJson(text) {
   throw new GeminiError('Could not read the model response as JSON');
 }
 
-/** One cheap call to confirm the key works before we promise live analysis. */
+/** One cheap call to confirm the key works. Returns the model reached, or throws why not. */
 export async function verifyKey(apiKey) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12_000);
+  const timer = setTimeout(() => controller.abort(), 20_000);
   try {
+    let last;
     for (const m of MODEL_CANDIDATES) {
       try {
         await callOnce(m, apiKey, 'Reply with the single word: ok', null, controller.signal);
         return m;
-      } catch { /* try the next model */ }
+      } catch (err) {
+        if (err.name === 'AbortError') throw new GeminiError('Request timed out');
+        last = err;
+      }
     }
-    return null;
+    throw last;
   } finally { clearTimeout(timer); }
 }
