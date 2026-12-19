@@ -72,9 +72,15 @@ function entryRow(e) {
   return tr;
 }
 
+/** Headline counts and the private tally, both derived from the loaded entries. */
 export function renderPrivacyHint() {
   const { entries } = getState();
   const priv = entries.filter((x) => x.private).length;
+  const distinct = (pick) => new Set(entries.map(pick)).size;
+  $('#statEntries').textContent = entries.length;
+  $('#statSources').textContent = distinct((e) => e.source);
+  $('#statMonths').textContent = distinct((e) => e.date.slice(0, 7));
+  $('#statPrivate').textContent = priv;
   $('#privHint').textContent = entries.length
     ? `— ${priv} of ${entries.length} marked private and held back from the shareable story`
     : '';
@@ -103,18 +109,20 @@ export function renderEnergy() {
   // Diverging around a zero baseline: draining months read down, energising months up.
   // A single-direction bar chart would hide the sign, which is the whole point here.
   const max = Math.max(...energy.map((m) => Math.abs(m.score)), 1);
+  const scores = energy.map((m) => m.score);
+  const peaks = [Math.max(...scores), Math.min(...scores)];
   for (const m of energy) {
     const label = MONTHS.includes(m.month) ? m.month : String(m.month).slice(0, 3);
     const pct = `${Math.max(7, (Math.abs(m.score) / max) * 100)}%`;
 
-    const bar = el('div', 'bar');
+    const bar = el('div', peaks.includes(m.score) ? 'bar peak' : 'bar');
     bar.title = `${label}: ${m.score > 0 ? '+' : ''}${m.score} — ${m.note}`;
 
     const top = el('div', 'half top');
     const bot = el('div', 'half bot');
     const fill = el('i');
     fill.style.height = pct;
-    (m.score >= 0 ? top : bot).append(fill);
+    if (m.score !== 0) (m.score > 0 ? top : bot).append(fill);
 
     bar.append(top, bot, el('span', null, label));
     box.append(bar);

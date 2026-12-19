@@ -134,7 +134,7 @@ async function onChallenge(insight, objection) {
 
 U.$('#runAnalysis').addEventListener('click', async (ev) => {
   const btn = ev.currentTarget;
-  if (!getState().entries.length) return note('#analysisState', 'Load some entries on step 1 first.', { error: true });
+  if (!getState().entries.length) return note('#analysisState', 'Load some entries in the Your year tab first.', { error: true });
 
   U.setBusy(btn, true);
   note('#analysisState', 'Gemini is reading your year…', { thinking: true });
@@ -159,7 +159,7 @@ U.$('#runAnalysis').addEventListener('click', async (ev) => {
 
 async function runQuestion(q) {
   if (!q.trim()) return;
-  if (!getState().entries.length) return U.pushMessage('bot', 'Load your year on step 1 first.');
+  if (!getState().entries.length) return U.pushMessage('bot', 'Load your year in the Your year tab first.');
 
   U.pushMessage('user', q);
   pushChat('user', q);
