@@ -4,6 +4,7 @@ export { initTabs, openPanel, showTab } from './ui/tabs.js';
 export { initLogin, showApp, showLogin } from './ui/login.js';
 export { initTour, startTour } from './ui/tour.js';
 export { animate } from './ui/motion.js';
+export { dismissWorking, initWorking, refreshWorking, startWorking } from './ui/working.js';
 export { initAi, renderAi } from './ui/ai.js';
 export { renderSource } from './ui/source.js';
 export { closeUpload, initUpload, openUpload, showReading, showSampleProgress, showUploadError } from './ui/upload.js';

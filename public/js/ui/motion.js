@@ -1,6 +1,6 @@
 /** Movement: numbers count up and charts grow as they come into view. */
 
-const MOVING = '.count, .bars, .line-chart, .year-map';
+const MOVING = '.count, .bars, .line-chart, .year-map, .year-strip';
 const WAIT_MS = 120;      // gives the eye time to arrive before anything moves
 const COUNT_MS = 1000;
 
@@ -17,6 +17,8 @@ export function counting(text) {
   const after = text.slice(found.index + number.length);
   return (progress) => `${before}${format(value * progress)}${after}`;
 }
+
+export const prefersStillness = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const easeOut = (t) => 1 - (1 - t) ** 3;
 
@@ -66,7 +68,7 @@ function isOnScreen(node) {
 
 /** Play every number and chart inside `root`: now if it is on screen, otherwise when it is. */
 export function animate(root) {
-  if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.hidden || prefersStillness()) return;
   const nodes = [...root.querySelectorAll(MOVING)];
   nodes.forEach((node) => node.classList.remove('play'));
   const onScreen = nodes.map(isOnScreen);      // measured together, so the page is laid out once

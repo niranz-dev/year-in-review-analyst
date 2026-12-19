@@ -68,6 +68,10 @@ function end() {
   setOpen(false);
   listeners.abort();
   ended();
+}
+
+function endAndReturn() {
+  end();
   $('#tourButton').focus({ preventScroll: true });
 }
 
@@ -77,7 +81,9 @@ export function startTour() {
   const { signal } = listeners;
   window.addEventListener('resize', place, { signal });
   document.addEventListener('scroll', place, { signal, capture: true, passive: true });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') end(); }, { signal });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') endAndReturn(); }, { signal });
+  // Someone who presses the control being pointed at has got the idea.
+  document.addEventListener('click', (ev) => { if ($(STOPS[stop].at).contains(ev.target)) end(); }, { signal });
   setOpen(true);
   show(0);
   $('#tourNext').focus({ preventScroll: true });
@@ -87,7 +93,7 @@ export function startTour() {
 export function initTour({ onEnd }) {
   ended = onEnd;
   $('#tourButton').addEventListener('click', startTour);
-  $('#tourSkip').addEventListener('click', end);
+  $('#tourSkip').addEventListener('click', endAndReturn);
   $('#tourBack').addEventListener('click', () => show(stop - 1));
-  $('#tourNext').addEventListener('click', () => (stop === STOPS.length - 1 ? end() : show(stop + 1)));
+  $('#tourNext').addEventListener('click', () => (stop === STOPS.length - 1 ? endAndReturn() : show(stop + 1)));
 }

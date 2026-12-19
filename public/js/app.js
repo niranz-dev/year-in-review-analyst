@@ -23,6 +23,7 @@ initResults();
 initAsk();
 ui.initTabs({ onOpen: onTabOpen });
 ui.initAi();
+ui.initWorking();
 connect();
 
 const saved = load();

@@ -1,6 +1,6 @@
 /** Everything that was read: which files, which were skipped, each entry, and what is private. */
 import { $, counter, day, el, icon, setCount, setText } from './dom.js';
-import { plural } from './evidence.js';
+import { entryText, plural } from './evidence.js';
 import { getState, togglePrivate } from '../store.js';
 import { sourcesOf } from '../summary.js';
 
@@ -11,16 +11,6 @@ const PRIVATE = Symbol('private');
 let filter = ALL;          // ALL, PRIVATE or the name of a source
 let expanded = false;
 let privacyChanged = () => {};
-
-/** Records such as "Meetings: 19 a week | Focus blocks: 2 a week" are shown as labelled values. */
-function content(text) {
-  const parts = text.split(' | ');
-  if (parts.length === 1 && !/^[^:]{2,40}: [₹$€£-]?\d/.test(text)) return [text];
-  return parts.map((part) => {
-    const [, label, value] = /^([^:]{2,40}): (.+)$/s.exec(part) ?? [];
-    return label ? el('span', 'fact', `${label} `, el('b', null, value)) : el('span', 'fact plain', part);
-  });
-}
 
 function privacyButton(entry, row) {
   const button = el('button', 'privacy');
@@ -46,7 +36,7 @@ function entryRow(entry, slot) {
   const row = el('tr', '',
     el('td', 'when', day(entry.date)),
     el('td', null, el('span', `tag src-${slot}`, entry.source)),
-    el('td', 'what', ...content(entry.text)));
+    el('td', 'what', ...entryText(entry.text)));
   row.append(el('td', null, privacyButton(entry, row)));
   return row;
 }

@@ -347,6 +347,20 @@
 <footer class="foot">Your data is saved in this browser only. When you ask for a result, your entries are sent to Google Gemini. Our server does not store them.</footer>
 <p class="edge-tag">PromptWars Raipur</p>
 
+<section id="working" class="working" aria-label="Gemini is working" hidden>
+  <div class="working-card">
+    <span class="working-eye"><img src="icon.svg" alt="" width="64" height="64" /></span>
+    <h2 id="workingTitle"></h2>
+    <p id="workingText" class="caption"></p>
+    <ul id="workingEntries" class="working-entries" aria-hidden="true"></ul>
+    <div class="working-bar" aria-hidden="true"><i></i></div>
+    <div class="working-foot">
+      <span id="workingTime" aria-hidden="true"></span>
+      <button id="keepBrowsing" type="button">Keep browsing</button>
+    </div>
+  </div>
+</section>
+
 <div id="tourSpot" class="tour-spot" hidden></div>
 <section id="tour" class="tour" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourText" hidden>
   <div aria-live="polite">

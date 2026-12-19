@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { byMonth, coverage, describe, mean, measures, monthRuns, pairOnOneAxis } from '../public/js/summary.js';
+import { groupByMonth, byMonth, coverage, describe, mean, measures, monthRuns, pairOnOneAxis } from '../public/js/summary.js';
 
 const on = (...dates) => dates.map((date) => ({ date }));
 
@@ -53,4 +53,9 @@ test('only measures with the same unit share an axis', () => {
 test('values from the same month are averaged', () => {
   const points = [{ date: '2026-02-01', value: 2 }, { date: '2026-01-09', value: 5 }, { date: '2026-02-20', value: 4 }];
   assert.deepEqual(byMonth(points, mean), [{ key: '2026-01', value: 5 }, { key: '2026-02', value: 3 }]);
+});
+
+test('entries are grouped under every month asked for, so gaps show as empty months', () => {
+  const entries = [{ date: '2026-01-04' }, { date: '2026-03-01' }, { date: '2026-03-30' }];
+  assert.deepEqual(groupByMonth(entries, ['2026-01', '2026-02', '2026-03']).map((m) => m.entries.length), [1, 0, 2]);
 });

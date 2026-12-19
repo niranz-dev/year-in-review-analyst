@@ -329,6 +329,10 @@ details td:nth-child(2) {
 .play .line {
   animation: draw 1.3s ease-in-out 0.12s backwards;
 }
+.play .cell-box i {
+  transform-origin: bottom;
+  animation: grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 50ms) backwards;
+}
 .play .callout-mark {
   animation: appear 0.35s 1.2s backwards;
 }

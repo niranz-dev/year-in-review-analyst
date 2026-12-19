@@ -19,6 +19,7 @@ function redrawPrivacy() {
 }
 
 export function drawAll(message = '', options = {}) {
+  ui.dismissWorking();   // it belongs to the data that was on screen before
   ui.renderSource();
   ui.renderOverview();
   ui.renderEntries({ onPrivacyChange: redrawPrivacy });

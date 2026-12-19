@@ -1,5 +1,6 @@
 /** Ask anything: free questions, with a few to start from. */
 import * as actions from '../actions.js';
+import { getState } from '../store.js';
 import * as ui from '../ui.js';
 
 const { $ } = ui;
@@ -16,6 +17,7 @@ async function ask(question) {
   const buttons = document.querySelectorAll('#askForm button, #questions button');
   const setWaiting = (waiting) => buttons.forEach((button) => { button.disabled = waiting; });
   const pending = ui.showPending(question);
+  const finished = ui.startWorking('ask', 'Gemini is finding the answer', getState().entries);
   setWaiting(true);
   try {
     await actions.ask(question);
@@ -24,6 +26,7 @@ async function ask(question) {
   } catch (err) {
     ui.failPending(pending, err.message);
   } finally {
+    finished();
     setWaiting(false);
   }
 }

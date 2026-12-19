@@ -1,11 +1,16 @@
 /** The Insights tab: headline counts, the energy chart and one card per conclusion. */
-import { $, counter, el, setCount } from './dom.js';
+import { monthName } from './charts.js';
+import { $, counter, el, icon, setCount } from './dom.js';
 import { citedEntries, getState } from '../store.js';
 import { evidenceList, plural } from './evidence.js';
 import { guideCards } from './guide.js';
+import { coverage, groupByMonth, sourcesOf } from '../summary.js';
 
 const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const kindName = (kind) => capital(kind.replace('-', ' '));
+
+const KIND_ICONS = { pattern: 'spark', 'turning-point': 'flag', 'blind-spot': 'alert' };
 
 function renderInsightStats() {
   const { insights, rejected } = getState();
@@ -108,31 +113,52 @@ function challengeForm(insight, trigger, onSubmit) {
   return { form, focus: () => box.focus() };
 }
 
-function insightCard(insight, onChallenge) {
-  const evidence = citedEntries(insight.evidenceIds);
-  const challenge = el('button', null, 'I disagree with this');
-  challenge.type = 'button';
+/** One cell for each month of the year, lit in the colour of the source the evidence came from. */
+function yearStrip(evidence) {
+  const { entries } = getState();
+  const sources = sourcesOf(entries);
+  const months = groupByMonth(evidence, coverage(entries).map((m) => m.key));
+  const strip = el('div', 'year-strip', ...months.map(({ key, entries: found }) => el('div', found.length ? 'cell lit' : 'cell',
+    el('div', 'cell-box', ...found.map((e) => el('i', `src-${sources.get(e.source).slot}`))),
+    el('span', 'tick', monthName(key)[0]))));
+  strip.setAttribute('role', 'img');
+  strip.setAttribute('aria-label', `Months with evidence: ${months.filter((m) => m.entries.length).map((m) => monthName(m.key)).join(', ')}.`);
+  return strip;
+}
 
-  const card = el('article', 'card',
-    el('div', 'insight-top',
-      el('span', `tag kind-${insight.kind}`, capital(insight.kind.replace('-', ' '))),
+function claimPanel(insight, challenge) {
+  return el('div', 'claim',
+    el('div', 'claim-top',
+      el('span', 'kind', el('span', 'kind-icon', icon(KIND_ICONS[insight.kind])), kindName(insight.kind)),
       confidence(insight.confidence)),
     el('h4', null, insight.title),
     el('p', 'body', insight.detail),
-    insight.thinEvidence ? el('p', 'callout', el('b', null, 'Thin evidence. '), insight.thinEvidence) : null,
-    el('p', 'label', `Based on ${plural(evidence.length, 'entry', 'entries')}`),
-    evidenceList(evidence),
     ...insight.revisions.map((r) => el('p', 'callout good',
       el('b', null, 'Revised. '), `You said “${r.objection.replace(/[.\s]+$/, '')}”. ${r.whatChanged}`)),
     el('div', 'card-actions', challenge));
+}
 
+function proofPanel(insight) {
+  const evidence = citedEntries(insight.evidenceIds);
+  return el('div', 'proof',
+    el('p', 'proof-title', 'The proof: ', counter(plural(evidence.length, 'entry', 'entries'))),
+    yearStrip(evidence),
+    insight.thinEvidence ? el('p', 'callout', el('b', null, 'Thin evidence. '), insight.thinEvidence) : null,
+    evidenceList(evidence));
+}
+
+/** The conclusion on one side and its proof on the other, so neither is read without the other. */
+function insightCard(insight, onChallenge) {
+  const challenge = el('button', null, 'I disagree with this');
+  challenge.type = 'button';
+  const claim = claimPanel(insight, challenge);
   challenge.addEventListener('click', () => {
     const { form, focus } = challengeForm(insight, challenge, (text) => onChallenge(insight, text));
     challenge.hidden = true;
-    card.append(form);
+    claim.append(form);
     focus();
   });
-  return card;
+  return el('article', `insight kind-${insight.kind}`, claim, proofPanel(insight));
 }
 
 const confidence = (level) => el('span', `conf ${level}`, el('span', null, el('i'), el('i'), el('i')), `${capital(level)} confidence`);
@@ -143,7 +169,7 @@ export function renderFindings({ onOpen }) {
   const top = [...getState().insights].sort((a, b) => strength[a.confidence] - strength[b.confidence]).slice(0, 3);
   $('#findings').hidden = !top.length;
   $('#findingList').replaceChildren(...top.map((insight) => {
-    const button = el('button', 'finding', el('span', `tag kind-${insight.kind}`, capital(insight.kind.replace('-', ' '))),
+    const button = el('button', 'finding', el('span', `tag kind-${insight.kind}`, kindName(insight.kind)),
       el('b', null, insight.title), confidence(insight.confidence));
     button.type = 'button';
     button.addEventListener('click', onOpen);

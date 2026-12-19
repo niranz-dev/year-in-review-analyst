@@ -34,6 +34,9 @@ export function coverage(entries) {
   });
 }
 
+/** Entries under each month key, in order, so a month without any shows as a gap. */
+export const groupByMonth = (entries, monthKeys) => monthKeys.map((key) => ({ key, entries: entries.filter((e) => e.date.startsWith(key)) }));
+
 /** Unbroken runs of months with entries, as {start, end, count}; end is exclusive. */
 export function monthRuns(entries, monthKeys) {
   const runs = [];

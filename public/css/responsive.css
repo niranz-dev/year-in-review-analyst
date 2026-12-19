@@ -31,6 +31,9 @@
   }
 }
 @media (max-width: 900px) {
+  .cards > .insight {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .login {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -51,6 +54,20 @@
   }
   .shape {
     opacity: 0.45;
+  }
+  .claim,
+  .proof {
+    padding: 22px 20px;
+  }
+  .evidence li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .year-strip {
+    gap: 4px;
+  }
+  .working-card {
+    padding: 26px 22px 20px;
   }
   .top-actions {
     width: 100%;
