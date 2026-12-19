@@ -1,19 +1,30 @@
-/* Backdrop: the squares, braces and green-to-yellow of PromptWars, fading out by mid-screen.
+/* Backdrop: the squares, braces and green-to-yellow of PromptWars. It is full strength behind the
+   top of the page, then fades in small steps so that no edge shows where it ends.
    Only transforms are animated, so the browser can move the shapes without redrawing the page. */
 body {
   position: relative;
+  min-height: 100vh;
 }
 .backdrop,
 .shapes {
+  --fade: linear-gradient(
+    #000 470px,
+    rgba(0, 0, 0, 0.8) 560px,
+    rgba(0, 0, 0, 0.44) 670px,
+    rgba(0, 0, 0, 0.14) 790px,
+    transparent 900px
+  );
   position: absolute;
   inset: 0 0 auto;
-  height: max(600px, 68vh);
+  height: 900px;
+  max-height: 100%;
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 .shapes {
   z-index: -1;
-  height: max(720px, 82vh);
   opacity: 0.7;
 }
 .backdrop {
@@ -23,8 +34,6 @@ body {
     radial-gradient(56rem 36rem at 0 0, rgba(91, 220, 108, 0.22), transparent 76%),
     radial-gradient(56rem 36rem at 100% 0, rgba(255, 212, 39, 0.13), transparent 76%),
     linear-gradient(#bfcbec, var(--page));
-  -webkit-mask-image: linear-gradient(#000 46%, transparent);
-  mask-image: linear-gradient(#000 46%, transparent);
 }
 /* Squares show faintly towards the edges and melt away behind the cards. Nothing moves in here,
    so the blur is drawn once. The moving shapes sit in a layer of their own. */
