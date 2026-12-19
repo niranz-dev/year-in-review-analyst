@@ -45,7 +45,6 @@ export function note(sel, text, { error = false, thinking = false } = {}) {
 
 /** Action cards hold their label beside an arrow; plain buttons are all label. */
 const labelNode = (button) => button.querySelector('.go-label') ?? button;
-export const labelOf = (button) => labelNode(button).textContent;
 
 export function setBusy(button, busy, label = 'Working…') {
   button.disabled = busy;

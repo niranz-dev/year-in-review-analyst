@@ -2,7 +2,8 @@
 
 A Year-in-Review Analyst that reads your year honestly. Bring journals, calendar exports, expense CSVs, project logs or retrospectives. Gemini finds the patterns, turning points and blind spots, and **every conclusion is checked against your own entries before you see it**.
 
-**Live app:** https://year-in-review-analyst.wrk-niranjan.workers.dev
+**Live app:** https://year-in-review-analyst.wrk-niranjan.workers.dev  
+**Demo video (2 minutes):** https://yearlens-demo.wrk-niranjan.workers.dev
 
 **Test login:** username `promptraipur`, password `raipur@2026`. Both are already filled in, so just press **Sign in**. No API key is needed.
 
@@ -40,6 +41,7 @@ The rules live in [`public/shared/evidence.js`](public/shared/evidence.js) and [
 
 ```
 public/          the page: HTML, CSS and small JavaScript modules, no framework and no build step
+public/js/       app.js starts the page, features/ runs each part of it, ui/ draws it
 public/shared/   evidence, privacy and size rules, used by both the browser and the server
 server/          Cloudflare Worker: signs visitors in, checks each request, calls Gemini, checks the answer
 tests/           91 tests using Node's built-in test runner

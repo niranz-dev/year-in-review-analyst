@@ -1,0 +1,362 @@
+/* Charts */
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.col {
+  position: relative;
+  min-width: 0;
+  text-align: center;
+}
+.track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 112px;
+}
+.track i {
+  width: 100%;
+  max-width: 40px;
+  min-height: 3px;
+  background: var(--blue-soft);
+  border-radius: 9px;
+}
+.col.peak i {
+  background: var(--blue);
+}
+.tick {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.col.peak .tick {
+  font-weight: 600;
+  color: var(--ink);
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: 230px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 10px;
+  opacity: 0;
+  translate: -50%;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.col:hover .tip {
+  opacity: 1;
+}
+.col:nth-child(-n + 3) .tip {
+  left: 0;
+  translate: none;
+}
+.col:nth-last-child(-n + 3) .tip {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+#coverageNote {
+  margin-top: 14px;
+}
+#privacyCheck {
+  display: grid;
+  gap: 12px;
+}
+#privacyCheck ul:empty {
+  display: none;
+}
+.energy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px 32px;
+  align-items: center;
+}
+.energy .bars {
+  gap: 0;
+}
+.energy .track {
+  height: 100px;
+}
+.energy .up {
+  border-bottom: 1px solid #9a9daa;
+}
+.energy .track i {
+  width: 68%;
+  border-radius: 9px 9px 0 0;
+}
+.energy .down {
+  align-items: flex-start;
+}
+.energy .down i {
+  background: var(--orange-soft);
+  border-radius: 0 0 8px 8px;
+}
+.energy .peak .down i {
+  background: var(--orange);
+}
+.extremes {
+  display: grid;
+  gap: 12px;
+}
+.extreme {
+  padding: 18px 20px;
+  background: var(--orange-wash);
+  border-radius: 20px;
+}
+.extreme.best {
+  color: #fff;
+  background: var(--blue);
+}
+.extreme strong {
+  display: block;
+  margin: 2px 0 4px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.extreme span,
+.extreme p {
+  font-size: 13px;
+}
+details {
+  grid-column: 1/-1;
+}
+summary {
+  width: fit-content;
+  font-weight: 500;
+  color: var(--blue-dark);
+  cursor: pointer;
+}
+details table {
+  margin-top: 12px;
+}
+details td:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Charts for the chosen source */
+.source-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.panel-inset {
+  display: flex;
+  flex: 1 1 290px;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 22px;
+  background: var(--inset);
+  border-radius: 22px;
+}
+.panel-inset h4 {
+  margin-bottom: 10px;
+  font-size: 15.5px;
+}
+.panel-inset .bars,
+.panel-inset .legend {
+  margin-top: auto;
+}
+.panel-inset.wide-chart {
+  flex: 2 1 600px;
+}
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 18px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.headline strong {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.change {
+  padding: 3px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--card);
+  border-radius: 999px;
+}
+.by-source i {
+  background: var(--soft);
+}
+.by-source .peak i {
+  background: var(--mark);
+}
+.latest {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+.latest li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+}
+.latest li:last-child {
+  border-bottom: 0;
+}
+.line-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-size: 12px;
+}
+.line-chart text {
+  fill: var(--ink-3);
+}
+.grid line {
+  stroke: var(--line);
+}
+.line {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.line-1 {
+  stroke: var(--orange);
+}
+.dot {
+  fill: var(--blue);
+  stroke: var(--inset);
+  stroke-width: 2;
+}
+.dot-1 {
+  fill: var(--orange);
+}
+.bubble rect {
+  fill: var(--ink);
+}
+.line-chart .bubble text {
+  font-weight: 500;
+  fill: #fff;
+}
+.target > rect {
+  fill: transparent;
+}
+.target .dot,
+.target .bubble {
+  opacity: 0;
+  pointer-events: none;
+}
+.target:hover .dot,
+.target:hover .bubble {
+  opacity: 1;
+}
+.line-chart:has(.target:hover) .callout-mark {
+  opacity: 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 14px;
+  padding: 0;
+  font-size: 13.5px;
+  list-style: none;
+}
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  background: var(--blue);
+  border-radius: 4px;
+}
+.legend .key-1::before {
+  background: var(--orange);
+}
+.legend b {
+  font-weight: 600;
+}
+/* Movement: charts grow and numbers count up as they come into view. js/ui/motion.js starts it.
+   The real number keeps its place and stays readable; the moving one is drawn over it. */
+.count {
+  position: relative;
+  display: inline-block;
+}
+.counting {
+  -webkit-text-fill-color: transparent;
+}
+.counting::after {
+  content: attr(data-count);
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-fill-color: currentColor;
+}
+.play .track i {
+  transform-origin: bottom;
+  animation: grow 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 45ms) backwards;
+}
+.play .down i {
+  transform-origin: top;
+}
+.play .run {
+  animation: unroll 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(120ms + var(--i, 0) * 80ms) backwards;
+}
+.play .line {
+  animation: draw 1.3s ease-in-out 0.12s backwards;
+}
+.play .callout-mark {
+  animation: appear 0.35s 1.2s backwards;
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  to {
+    clip-path: inset(0 round 99px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

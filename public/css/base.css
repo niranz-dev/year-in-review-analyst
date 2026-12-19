@@ -1,0 +1,252 @@
+/* Soft page, white cards, one blue. Strong colour marks actions, peaks and identity.
+   Text pairs meet WCAG AA (4.5:1) on the surface they sit on. */
+@font-face {
+  font-family: Poppins;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/poppins-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: Poppins;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/poppins-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: Poppins;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/poppins-600.woff2") format("woff2");
+}
+:root {
+  --page: #d9e0f3;
+  --card: #fff;
+  --inset: #f6f7fd;
+  --line: #e4e6f1;
+  --ink: #17181c;
+  --ink-2: #43454f;
+  --ink-3: #5c5f6b;
+  --blue: #2f5be7;
+  --blue-dark: #2247c0;
+  --blue-soft: #c3d1fa;
+  --blue-wash: #e9eefd;
+  --orange: #f08a24;
+  --orange-soft: #fbd9b0;
+  --orange-wash: #fff1de;
+  --orange-ink: #8a4b00;
+  --green: #2e9e6b;
+  --green-wash: #e1f5ea;
+  --green-ink: #12633f;
+  --lime: #cdf26b;
+  --lime-wash: #f1fbd4;
+  --lime-ink: #33401a;
+  --red: #b3261e;
+  --r: 28px;
+  --gap: 20px;
+  --pad: 28px;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--page);
+  font:
+    400 14.5px/1.6 Poppins,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+}
+h2 {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+h3,
+.card-title {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+h4 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+a {
+  color: var(--blue-dark);
+}
+.muted,
+.empty {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.err {
+  color: var(--red);
+}
+.err:empty {
+  display: none;
+}
+.sprite {
+  display: none;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 12px 20px;
+  color: #fff;
+  background: var(--blue);
+}
+.skip:focus {
+  left: 0;
+}
+
+/* Controls */
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  font:
+    500 14px/1.2 Poppins,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+button:hover,
+.btn:hover {
+  background: var(--inset);
+}
+button:active,
+.btn:active,
+.drop-zone:active,
+.model:active {
+  transform: scale(0.97);
+}
+.primary {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.primary:hover {
+  background: var(--blue-dark);
+}
+button.dark {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+button.dark:hover {
+  background: #33353d;
+}
+.ghost {
+  background: none;
+  border-color: transparent;
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+:where(button, input, textarea, a, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.text-button {
+  min-height: 36px;
+  padding: 0 10px;
+  color: var(--blue-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+.text-button:hover {
+  background: var(--inset);
+}
+.round {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+input[type="text"],
+input[type="password"],
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--inset);
+  border: 1px solid #8a8d9c;
+  border-radius: 22px;
+}
+textarea {
+  display: block;
+  margin: 14px 0;
+  resize: vertical;
+  border-radius: 18px;
+}
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+.field-row button {
+  flex: none;
+}

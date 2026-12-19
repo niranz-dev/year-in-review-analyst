@@ -5,6 +5,8 @@ const TABS = ['data', 'entries', 'insights', 'ask', 'plan', 'story'];
 
 let opened = () => {};
 
+export const openPanel = () => $('.panel:not([hidden])');
+
 export function showTab(name, { focus = false } = {}) {
   for (const tab of document.querySelectorAll('[role="tab"]')) {
     const selected = tab.dataset.tab === name;

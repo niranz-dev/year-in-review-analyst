@@ -22,7 +22,7 @@ const easeOut = (t) => 1 - (1 - t) ** 3;
 
 /**
  * The real number stays in the page, for screen readers and for copying. The moving one is
- * drawn over it from data-count (see .counting in styles.css), so nothing around it shifts.
+ * drawn over it from data-count (see .counting in charts.css), so nothing around it shifts.
  */
 function countUp(node) {
   if (node.classList.contains('counting')) return;

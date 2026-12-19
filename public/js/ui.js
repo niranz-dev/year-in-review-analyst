@@ -1,6 +1,6 @@
 /** Everything that touches the page, behind one import. */
-export { $, el, labelOf, note, setBusy, setText, showSkeleton } from './ui/dom.js';
-export { initTabs, showTab } from './ui/tabs.js';
+export { $, el, note, setBusy, setText, showSkeleton } from './ui/dom.js';
+export { initTabs, openPanel, showTab } from './ui/tabs.js';
 export { initLogin, showApp, showLogin } from './ui/login.js';
 export { initTour, startTour } from './ui/tour.js';
 export { animate } from './ui/motion.js';

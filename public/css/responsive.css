@@ -1,0 +1,162 @@
+/* Less movement for people who ask for it, then smaller screens. Loaded last. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 1320px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .tabs {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-width: 1180px) {
+  .board,
+  .energy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash {
+    grid-template: "hero" auto "side" auto "map" auto "explorer" auto / minmax(0, 1fr);
+  }
+  .side {
+    grid-template: auto / repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-art {
+    display: none;
+  }
+  .login-side {
+    padding: 12px 4px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pad: 14px;
+  }
+  .shell {
+    position: static;
+    padding-top: 14px;
+  }
+  .top-actions {
+    width: 100%;
+  }
+  .top-actions > * {
+    flex: 1;
+  }
+  .top-actions button {
+    width: 100%;
+    padding: 0 10px;
+  }
+  .ai-panel {
+    right: 0;
+  }
+  .choice {
+    width: 100%;
+  }
+  .choice button {
+    flex: 1;
+  }
+  .cards,
+  .cards:has(> .guide),
+  .questions,
+  .side,
+  .dialog-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel-inset,
+  .panel-inset.wide-chart {
+    flex: 1 1 100%;
+  }
+  .dash .go {
+    width: 100%;
+  }
+  .finding-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-cards {
+    width: 100%;
+  }
+  .stats {
+    flex: 1 1 100%;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 14px;
+  }
+  .go {
+    width: 100%;
+    min-height: 72px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .hero,
+  .story {
+    padding: 26px 20px;
+  }
+  .card,
+  .panel-inset {
+    padding: 20px 18px;
+  }
+  .dialog-head {
+    padding: 22px 20px 18px;
+  }
+  .dialog-body {
+    padding: 20px;
+  }
+  h2 {
+    font-size: 25px;
+  }
+  .field-row {
+    flex-wrap: wrap;
+  }
+  .map-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .map-head > span {
+    display: none;
+  }
+  .map-head {
+    font-size: 10px;
+  }
+  .run {
+    margin: 0 1px;
+    padding: 2px;
+    height: 32px;
+  }
+  .run b {
+    min-width: 100%;
+    padding: 0;
+  }
+  .entries tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 10px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .entries thead {
+    display: none;
+  }
+  .entries td {
+    padding: 0;
+    border: 0;
+  }
+  .entries .what {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
