@@ -65,6 +65,7 @@ async function run(name) {
   const note = (...args) => { if (activeSession() === session) ui.note(status, ...args); };
   const started = performance.now();
   const finished = ui.startWorking(name, title, reads(getState().entries));
+  button.classList.remove('next-step');
   ui.setBusy(button, true);
   note(working(getState()), { thinking: true });
   if (skeleton) ui.showSkeleton(skeleton, 4);
@@ -117,7 +118,11 @@ export function onTabOpen(tab) {
   const result = RESULTS[tab];
   if (!result?.isMissing(getState())) return;
   if (activeSession() === 'demo') run(tab);
-  else if (!$(result.status).textContent) ui.note(result.status, `Press "${result.label}" when you are ready. Nothing is sent to Gemini until then.`);
+  else if (!$(result.status).textContent) {
+    const { entries } = getState();
+    $(result.button).classList.add('next-step');
+    ui.note(result.status, `Your ${entries.length} entries are ready. Press the blue “${result.label}” button and Gemini starts. Nothing is sent until you do.`);
+  }
 }
 
 export function initResults() {

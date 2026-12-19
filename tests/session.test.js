@@ -8,7 +8,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const sessions = createSessions(ACCOUNT);
 const withCookie = (cookie) => new Request('https://app.test/api/ask', { headers: { Cookie: cookie } });
-const signIn = async (from = sessions) => (await from.start(ACCOUNT)).split(';')[0];
+const signIn = async (from = sessions, password = ACCOUNT.password) => (await from.start({ ...ACCOUNT, password })).split(';')[0];
 
 test('the right login gets a cookie that page scripts cannot read and the server accepts', async () => {
   const cookie = await sessions.start({ username: ' Judge ', password: 'open sesame' });
@@ -26,7 +26,8 @@ test('a missing, edited, expired or foreign cookie is refused', async () => {
   const cookie = await signIn();
   const laterExpiry = cookie.replace(/=(\d)/, (_, digit) => `=${Number(digit) + 1}`);
   const otherServer = await signIn(createSessions({ ...ACCOUNT, secret: 'another test key that is also long enough' }));
-  for (const bad of ['', 'yearlens_session=1.ff', laterExpiry, otherServer]) {
+  const oldPassword = await signIn(createSessions({ ...ACCOUNT, password: 'the one before' }), 'the one before');
+  for (const bad of ['', 'yearlens_session=1.ff', laterExpiry, otherServer, oldPassword]) {
     assert.equal(await sessions.isValid(withCookie(bad)), false, bad);
   }
   const nextWeek = createSessions(ACCOUNT, () => Date.now() + 8 * DAY);

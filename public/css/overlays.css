@@ -244,6 +244,19 @@ dialog::backdrop {
   color: var(--ink-2);
 }
 
+/* The button to press next, when the app is waiting for the user */
+.next-step {
+  animation: next-step 1.6s ease-out infinite;
+}
+@keyframes next-step {
+  from {
+    box-shadow: 0 0 0 0 rgba(47, 91, 231, 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 22px rgba(47, 91, 231, 0);
+  }
+}
+
 /* While Gemini works. The dimmed page behind it can still be used. */
 .working {
   position: fixed;

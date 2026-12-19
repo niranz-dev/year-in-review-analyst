@@ -1,6 +1,7 @@
 /**
  * Sign-in. The right username and password are exchanged for a signed cookie that lasts a week.
- * Page scripts cannot read the cookie, and nobody can make one without the server's key.
+ * Page scripts cannot read the cookie, and nobody can make one without the server's key. The
+ * signature covers the login too, so changing the login signs everyone out.
  */
 const COOKIE = 'yearlens_session';
 const SESSION = new RegExp(`(?:^|;\\s*)${COOKIE}=(\\d+)\\.([0-9a-f]+)`);   // expiry time, then its signature
@@ -27,18 +28,20 @@ export function createSessions({ username, password, secret }, now = Date.now) {
   // verify() takes the same time however close a guess is, so timing gives nothing away.
   const verify = async (signature, text) => crypto.subtle.verify('HMAC', await key(), signature, bytes(text));
 
+  const claim = (expires) => `${loginText({ username, password })} until ${expires}`;
+
   return {
     /** The cookie to set if the login is right, otherwise null. */
     async start(login) {
       if (!await verify(await sign(loginText({ username, password })), loginText(login))) return null;
       const expires = String(now() + WEEK * 1000);
-      return cookie(`${expires}.${toHex(await sign(expires))}`, WEEK);
+      return cookie(`${expires}.${toHex(await sign(claim(expires)))}`, WEEK);
     },
 
     async isValid(request) {
       const [, expires, signature] = SESSION.exec(request.headers.get('cookie') ?? '') ?? [];
       if (!signature || Number(expires) <= now()) return false;
-      return await verify(fromHex(signature), expires);
+      return await verify(fromHex(signature), claim(expires));
     },
 
     end: () => cookie('', 0),
