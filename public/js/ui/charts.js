@@ -33,6 +33,9 @@ const smoothPath = (dots) => dots.map(([x, y], i) => {
   return `C${middle},${py} ${middle},${y} ${x},${y}`;
 }).join('');
 
+/** The highest value, the first one if several share it. Undefined for an empty list. */
+const highestOf = (values) => values.reduce((best, v) => (best && best.value >= v.value ? best : v), undefined);
+
 function bubble(x, y, text, chartWidth) {
   const width = text.length * 7.4 + 22;
   const left = Math.min(Math.max(x - width / 2, 0), chartWidth - width);
@@ -58,8 +61,9 @@ export function lineChart(lines, months) {
 
   // One full-height target for each month, so the values are easy to reach with a pointer.
   const slot = months.length > 1 ? x(1) - x(0) : width;
+  const byMonth = lines.map((l) => new Map(l.values.map((v) => [v.key, v])));
   const targets = months.map((key, i) => {
-    const values = lines.map((l) => l.values.find((v) => v.key === key));
+    const values = byMonth.map((line) => line.get(key));
     const marks = values.flatMap((v, n) => (v ? [svg('circle', { class: `dot dot-${n}`, cx: x(i), cy: y(v.value), r: 5 })] : []));
     const text = `${monthName(key)}: ${values.map((v) => (v ? format(v.value) : '–')).join(' / ')}`;
     const highest = Math.max(...values.map((v) => v?.value ?? 0));
@@ -68,14 +72,14 @@ export function lineChart(lines, months) {
   });
 
   // At rest, call out the highest point of the first measure.
-  const top = lines[0].values.reduce((best, v) => (v.value > best.value ? v : best));
-  const callout = svg('g', { class: 'callout-mark' },
+  const top = highestOf(lines[0].values);
+  const callout = top && svg('g', { class: 'callout-mark' },
     svg('circle', { class: 'dot dot-0', cx: x(position.get(top.key)), cy: y(top.value), r: 5 }),
     bubble(x(position.get(top.key)), y(top.value), `${format(top.value)} in ${monthName(top.key)}`, width));
 
   const summary = lines.map((l) => `${l.label} averaged ${format(mean(l.values.map((v) => v.value)), l.unit)}`).join('. ');
   return svg('svg', { class: 'line-chart', viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${summary}.` },
-    ...grid, ...labels, ...paths, callout, ...targets);
+    ...grid, ...labels, ...paths, ...(callout ? [callout] : []), ...targets);
 }
 
 /** One column for each month, with the highest picked out. `values` is a Map of month to number. */
