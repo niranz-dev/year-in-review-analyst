@@ -1,11 +1,38 @@
 /** The upload dialog: drop zone, file guide and samples. */
-import { $, setText } from './dom.js';
+import { $, el, icon, setBusy, setText } from './dom.js';
 
 const dialog = () => $('#uploadDialog');
 
-export function openUpload() {
+const CHOOSE = 'Drop files here, or click to choose';
+
+/** While files are being read, the drop zone says so and takes no more. */
+export function showReading(count) {
+  const reading = count > 0;
+  $('#dropZone').classList.toggle('busy', reading);
+  $('#fileInput').disabled = reading;
+  setText('#dropText', reading ? `Reading ${count === 1 ? 'your file' : `${count} files`}…` : CHOOSE);
+}
+
+/** Tick the samples off one by one. `done` is how many have been read so far. */
+export function showSampleProgress(names, done) {
+  setBusy($('#trySamples'), true, 'Adding sample data…');
+  $('#sampleProgress').replaceChildren(...names.map((name, i) => {
+    const state = i < done ? 'read' : i === done ? 'now' : 'next';
+    return el('li', state, el('span', 'mark-dot', state === 'read' ? icon('check') : null), name);
+  }));
+}
+
+function reset() {
   setText('#uploadError', '');
-  if (!dialog().open) dialog().showModal();
+  showReading(0);
+  setBusy($('#trySamples'), false, 'Try the samples now');
+  $('#sampleProgress').replaceChildren();
+}
+
+export function openUpload() {
+  if (dialog().open) return;
+  reset();
+  dialog().showModal();
 }
 
 export const closeUpload = () => dialog().close();
@@ -13,6 +40,7 @@ export const closeUpload = () => dialog().close();
 /** Nothing could be read, so the dialog stays open and says why. */
 export function showUploadError(message) {
   openUpload();
+  reset();
   setText('#uploadError', message);
 }
 

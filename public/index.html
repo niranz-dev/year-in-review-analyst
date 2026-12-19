@@ -74,7 +74,6 @@
           <p id="aiTitle" class="card-title">Checking the connection</p>
           <p id="aiText"></p>
           <fieldset><legend class="sr-only">Gemini model</legend><div id="modelList" class="models"></div></fieldset>
-          <p class="caption">Connected through OpenRouter. The key stays on our server.</p>
         </div>
       </div>
     </div>
@@ -94,11 +93,12 @@
   </section>
 
   <section id="panel-data" class="panel" role="tabpanel" tabindex="0" aria-labelledby="tab-data">
+    <section id="findings" class="card findings" aria-labelledby="h-findings" hidden>
+      <div class="card-head"><h2 id="h-findings" class="card-title">Top findings</h2><button id="allFindings" class="text-button" type="button">See the proof for each</button></div>
+      <ul id="findingList" class="finding-list"></ul>
+    </section>
+
     <div class="dash">
-      <section id="findings" class="card findings" aria-labelledby="h-findings" hidden>
-        <div class="card-head"><h2 id="h-findings" class="card-title">Top findings</h2><button id="allFindings" class="text-button" type="button">See the proof for each</button></div>
-        <ul id="findingList" class="finding-list"></ul>
-      </section>
     <div class="hero">
       <div>
         <h2>See what your year really says</h2>
@@ -276,7 +276,7 @@
   </section>
 </main>
 
-<footer class="foot">Your data is saved in this browser only. When you ask for a result, entries go to Google Gemini through OpenRouter. Our server does not store them.</footer>
+<footer class="foot">Your data is saved in this browser only. When you ask for a result, your entries are sent to Google Gemini. Our server does not store them.</footer>
 <p class="edge-tag">PromptWars Raipur</p>
 
 <dialog id="uploadDialog" aria-labelledby="h-upload">
@@ -292,16 +292,10 @@
       <label id="dropZone" class="drop-zone">
         <input id="fileInput" type="file" multiple accept=".txt,.md,.log,.csv,.json,.ics" />
         <span class="drop-icon"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></span>
-        <strong>Drop files here, or click to choose</strong>
+        <strong id="dropText">Drop files here, or click to choose</strong>
         <span>TXT, MD, CSV, ICS or JSON. Up to 12 files, 2 MB each.</span>
       </label>
       <p id="uploadError" class="err" role="alert"></p>
-      <h3>What happens to your files</h3>
-      <ol class="next-steps">
-        <li><b>Read on your device.</b> We find the dates and turn each note, event or row into one entry.</li>
-        <li><b>Checked by you.</b> You see every entry, and any file we could not read. Mark private what you do not want to share.</li>
-        <li><b>Analysed when you say so.</b> Only then do entries go to Gemini. Every entry it cites is matched to yours before you see a result.</li>
-      </ol>
       <div class="sample-box">
         <h3>No files to hand?</h3>
         <p>These four samples cover a freelance designer's year.</p>
@@ -309,7 +303,14 @@
           <button id="trySamples" class="dark" type="button">Try the samples now</button>
           <a class="btn" href="samples/yearlens-samples.zip" download>Download all four</a>
         </div>
+        <ul id="sampleProgress" class="reading" role="status" aria-live="polite"></ul>
       </div>
+      <h3>What happens to your files</h3>
+      <ol class="next-steps">
+        <li><b>Read on your device.</b> We find the dates and turn each note, event or row into one entry.</li>
+        <li><b>Checked by you.</b> You see every entry, and any file we could not read. Mark private what you do not want to share.</li>
+        <li><b>Analysed when you say so.</b> Only then do entries go to Gemini. Every entry it cites is matched to yours before you see a result.</li>
+      </ol>
     </div>
     <div>
       <h3>How each file should look</h3>

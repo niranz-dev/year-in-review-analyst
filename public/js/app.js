@@ -99,15 +99,40 @@ function addOwn(entries, skipped = []) {
   window.scrollTo({ top: 0 });
 }
 
-async function upload(files) {
+/** Long enough to see what is happening, short enough not to wait for. */
+const STEP_MS = 320;
+const pause = () => new Promise((resolve) => { setTimeout(resolve, STEP_MS); });
+
+async function readAndAdd(files) {
   const { entries, skipped } = await readFiles(files.slice(0, LIMITS.maxFiles));
   if (entries.length) addOwn(entries, skipped);
   else ui.showUploadError(skipped.map(({ name, reason }) => `${name}: ${reason}.`).join(' '));
 }
 
+async function upload(files) {
+  if (!files.length) return;
+  ui.openUpload();
+  ui.showReading(files.length);
+  await pause();
+  await readAndAdd(files);
+}
+
+/** The samples go through the same reader as any other file, ticked off one at a time. */
 async function trySamples() {
-  const files = await Promise.all(SAMPLES.map(async (name) => new File([await (await fetch(`samples/${name}`)).blob()], name)));
-  await upload(files);
+  const files = [];
+  try {
+    for (const name of SAMPLES) {
+      ui.showSampleProgress(SAMPLES, files.length);
+      const [res] = await Promise.all([fetch(`samples/${name}`), pause()]);
+      if (!res.ok) throw new Error(name);
+      files.push(new File([await res.blob()], name));
+    }
+    ui.showSampleProgress(SAMPLES, files.length);
+    await pause();
+    await readAndAdd(files);
+  } catch {
+    ui.showUploadError('The samples could not be loaded. Please check your connection and try again.');
+  }
 }
 
 $('#addPaste').addEventListener('click', () => {

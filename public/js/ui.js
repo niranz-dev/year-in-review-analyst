@@ -3,7 +3,7 @@ export { $, el, labelOf, note, setBusy, setText, showSkeleton } from './ui/dom.j
 export { initTabs, showTab } from './ui/tabs.js';
 export { initAi, renderAi } from './ui/ai.js';
 export { renderSource } from './ui/source.js';
-export { closeUpload, initUpload, openUpload, showUploadError } from './ui/upload.js';
+export { closeUpload, initUpload, openUpload, showReading, showSampleProgress, showUploadError } from './ui/upload.js';
 export { renderOverview } from './ui/overview.js';
 export { renderEntries } from './ui/entries.js';
 export { renderEnergy, renderFindings, renderInsights } from './ui/insights.js';
