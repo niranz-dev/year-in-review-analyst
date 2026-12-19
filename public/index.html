@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Hindsight reads your journals, calendar, spending and project logs, and shows what your year really says. Every conclusion is backed by your own entries." />
-<title>Hindsight: Year-in-Review Analyst</title>
+<meta name="description" content="YearLens reads your journals, calendar, spending and project logs, and shows what your year really says. Every conclusion is backed by your own entries." />
+<title>YearLens: Year-in-Review Analyst</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
@@ -53,7 +53,7 @@
     <div class="brand">
       <img class="mark" src="icon.svg" alt="" width="46" height="46" />
       <div>
-        <h1>Hindsight</h1>
+        <h1>YearLens</h1>
         <p class="byline">Year-in-Review Analyst</p>
       </div>
     </div>
@@ -72,7 +72,7 @@
   </div>
 </header>
 
-<noscript><p class="noscript">Hindsight needs JavaScript to read your files.</p></noscript>
+<noscript><p class="noscript">YearLens needs JavaScript to read your files.</p></noscript>
 
 <main id="main" class="loading">
   <section class="source-bar" aria-label="Data in use">
@@ -87,13 +87,13 @@
   <section id="panel-data" class="panel" role="tabpanel" tabindex="0" aria-labelledby="tab-data">
     <div class="dash">
       <section id="findings" class="card findings" aria-labelledby="h-findings" hidden>
-        <div class="card-head"><h3 id="h-findings">Top findings</h3><button id="allFindings" class="text-button" type="button">See the proof for each</button></div>
+        <div class="card-head"><h2 id="h-findings" class="card-title">Top findings</h2><button id="allFindings" class="text-button" type="button">See the proof for each</button></div>
         <ul id="findingList" class="finding-list"></ul>
       </section>
     <div class="hero">
       <div>
         <h2>See what your year really says</h2>
-        <p class="lede">Hindsight reads your notes, calendar, spending and logs, finds the patterns, and shows you the proof for each one.</p>
+        <p class="lede">YearLens reads your notes, calendar, spending and logs, finds the patterns, and shows you the proof for each one.</p>
         <p id="entryStatus" class="status" role="status" aria-live="polite"></p>
       </div>
       <div class="hero-cards">
@@ -297,7 +297,7 @@
         <p>These four samples cover a freelance designer's year.</p>
         <div class="actions">
           <button id="trySamples" class="dark" type="button">Try the samples now</button>
-          <a class="btn" href="samples/hindsight-samples.zip" download>Download all four</a>
+          <a class="btn" href="samples/yearlens-samples.zip" download>Download all four</a>
         </div>
       </div>
     </div>

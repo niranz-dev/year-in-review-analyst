@@ -1,4 +1,4 @@
-# Hindsight
+# YearLens
 
 A Year-in-Review Analyst that reads your year honestly. Bring journals, calendar exports, expense CSVs, project logs or retrospectives. Gemini finds the patterns, turning points and blind spots, and **every conclusion is checked against your own entries before you see it**.
 
