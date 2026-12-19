@@ -1,23 +1,29 @@
 /** Calls to our own server, which holds the connection to Gemini. */
 
+let model;                  // chosen in the header; unset means the server's default
+let answeredBy = 'Gemini';
+
+export const useModel = (id) => { model = id; };
+
+/** The model that wrote the most recent result. */
+export const lastModel = () => answeredBy;
+
+/** Whether Gemini is reachable right now, and the models on offer. */
+export const status = async () => (await fetch('/api/status')).json();
+
 export async function request(task, body) {
   let res;
   try {
     res = await fetch(`/api/${task}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, model }),
     });
   } catch {
     throw new Error('Could not reach the server. Check your connection and try again.');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? `The server returned an error (${res.status}).`);
+  answeredBy = data.answeredBy ?? answeredBy;
   return data;
-}
-
-/** "google/gemini-3.8-flash" becomes "Gemini 3.8 Flash". */
-export async function engineName() {
-  const { model } = await fetch('/api/status').then((res) => res.json());
-  return model.split('/').at(-1).split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ');
 }

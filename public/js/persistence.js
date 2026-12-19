@@ -14,3 +14,13 @@ export function load() {
     return null;
   }
 }
+
+const MODEL_KEY = 'yearlens:model';
+
+export function saveModel(id) {
+  try { localStorage.setItem(MODEL_KEY, id); } catch { /* the choice still holds for this visit */ }
+}
+
+export function loadModel() {
+  try { return localStorage.getItem(MODEL_KEY); } catch { return null; }
+}

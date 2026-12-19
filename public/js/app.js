@@ -1,8 +1,8 @@
 /** Wiring: page events in, actions out, then redraw from state. */
 import * as actions from './actions.js';
-import { engineName } from './api.js';
+import { lastModel, status, useModel } from './api.js';
 import { fromJson, fromText, readFiles } from './ingest.js';
-import { load, save } from './persistence.js';
+import { load, loadModel, save, saveModel } from './persistence.js';
 import { activeSession, addEntries, clearSession, getState, openSession, restore, set, watch } from './store.js';
 import { describe } from './summary.js';
 import * as ui from './ui.js';
@@ -56,7 +56,7 @@ async function run(task, { button, status, working, done = '', skeleton }) {
   if (skeleton) ui.showSkeleton(skeleton, 4);
   try {
     await task();
-    note(`Written live by Gemini in ${((performance.now() - started) / 1000).toFixed(1)} seconds. ${done}`);
+    note(`Written live by ${lastModel()} in ${((performance.now() - started) / 1000).toFixed(1)} seconds. ${done}`);
   } catch (err) {
     note(err.message, { error: true });
   } finally {
@@ -246,4 +246,15 @@ try {
   drawAll('The demo data could not be loaded. You can still upload your own files.', { error: true });
 }
 $('#main').classList.remove('loading');
-engineName().then((name) => ui.setText('#engine', name), () => ui.setText('#engine', 'Gemini offline'));
+
+/** Show the real state of the connection, and let the user pick which Gemini model answers. */
+async function connect() {
+  const ai = await status().catch(() => ({ connected: false }));
+  const remembered = ai.models?.find((m) => m.id === loadModel());
+  const chosen = (remembered ?? ai.models?.[0])?.id;
+  useModel(chosen);
+  ui.renderAi(ai, { chosen, onChoose: (id) => { useModel(id); saveModel(id); } });
+}
+
+ui.initAi();
+connect();

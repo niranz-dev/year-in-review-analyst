@@ -1,7 +1,7 @@
 /** Cloudflare Worker entry point. Cloudflare serves the page; this answers /api/*. */
 import { DurableObject } from 'cloudflare:workers';
 import { handleApi } from './api.js';
-import { createGemini, MODELS } from './gemini.js';
+import { createGemini, isConnected, MODELS } from './gemini.js';
 import { admit, LONGEST_WINDOW, visitorFrom } from './rate-limit.js';
 import { createTasks } from './tasks.js';
 
@@ -26,9 +26,9 @@ export class Visitor extends DurableObject {
 export default {
   fetch(request, env) {
     return handleApi(request, {
-      tasks: createTasks(createGemini(env.OPENROUTER_API_KEY)),
+      tasksFor: (choice, onAnswer) => createTasks(createGemini(env.OPENROUTER_API_KEY, { choice, onAnswer })),
       isAllowed: (address) => env.VISITORS.getByName(visitorFrom(address)).admit(),
-      model: MODELS[0],
+      status: async () => ({ connected: await isConnected(env.OPENROUTER_API_KEY).catch(() => false), models: MODELS }),
     });
   },
 };

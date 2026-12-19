@@ -35,7 +35,7 @@
   <symbol id="v-spark" viewBox="0 0 64 64"><path d="M32 3c3 18 11 26 29 29-18 3-26 11-29 29-3-18-11-26-29-29C21 29 29 21 32 3Z" fill="currentColor"/></symbol>
 </svg>
 
-<div class="backdrop" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"><i></i></div>
 <div class="shapes" aria-hidden="true">
   <svg class="shape shape-1"><use href="#v-square"/></svg>
   <svg class="shape shape-2"><use href="#v-open"/></svg>
@@ -68,7 +68,15 @@
     </div>
     <div class="top-actions">
       <button class="primary" type="button" data-open-upload><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Upload</button>
-      <span id="engine" class="badge">Gemini</span>
+      <div id="ai" class="ai">
+        <button id="aiStatus" class="badge" type="button" aria-expanded="false" aria-controls="aiPanel"><span id="aiLabel">Connecting</span></button>
+        <div id="aiPanel" class="ai-panel">
+          <p id="aiTitle" class="card-title">Checking the connection</p>
+          <p id="aiText"></p>
+          <fieldset><legend class="sr-only">Gemini model</legend><div id="modelList" class="models"></div></fieldset>
+          <p class="caption">Connected through OpenRouter. The key stays on our server.</p>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -269,6 +277,7 @@
 </main>
 
 <footer class="foot">Your data is saved in this browser only. When you ask for a result, entries go to Google Gemini through OpenRouter. Our server does not store them.</footer>
+<p class="corner-tag">PromptWars Raipur</p>
 
 <dialog id="uploadDialog" aria-labelledby="h-upload">
   <div class="dialog-head">

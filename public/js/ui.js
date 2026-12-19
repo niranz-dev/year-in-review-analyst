@@ -1,6 +1,7 @@
 /** Everything that touches the page, behind one import. */
 export { $, el, labelOf, note, setBusy, setText, showSkeleton } from './ui/dom.js';
 export { initTabs, showTab } from './ui/tabs.js';
+export { initAi, renderAi } from './ui/ai.js';
 export { renderSource } from './ui/source.js';
 export { closeUpload, initUpload, openUpload, showUploadError } from './ui/upload.js';
 export { renderOverview } from './ui/overview.js';

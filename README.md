@@ -41,10 +41,10 @@ The rules live in [`public/shared/evidence.js`](public/shared/evidence.js) and [
 public/          the page: HTML, CSS and small JavaScript modules, no framework and no build step
 public/shared/   evidence, privacy and size rules, used by both the browser and the server
 server/          Cloudflare Worker: checks each request, calls Gemini, checks the answer
-tests/           75 tests using Node's built-in test runner
+tests/           79 tests using Node's built-in test runner
 ```
 
-**Generative AI:** Google Gemini 3.6 Flash, with Gemini 3.8 Flash as backup, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.
+**Generative AI:** Google Gemini, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Gemini 3.6 Flash is the default. **AI connected** in the header shows the real state of the connection and lets anyone switch to Gemini 3.8 Flash or 3.5 Flash-Lite. If the chosen model is unavailable another takes over, and the page names the one that answered. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.
 
 **Hosting:** Cloudflare Workers. The API key is stored there as a secret and never reaches the browser or this repository.
 

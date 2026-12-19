@@ -21,20 +21,23 @@ async function readJson(request) {
   }
 }
 
-async function runTask(request, name, { tasks, isAllowed }) {
-  if (!Object.hasOwn(tasks, name)) throw new RequestError(404, 'Not found.');
+async function runTask(request, name, { tasksFor, isAllowed }) {
+  if (!Object.hasOwn(tasksFor(), name)) throw new RequestError(404, 'Not found.');
   if (request.method !== 'POST') throw new RequestError(405, 'Use POST.');
   // Browsers label cross-site calls, so another website cannot spend this app's Gemini credit.
   if (request.headers.get('sec-fetch-site') === 'cross-site') throw new RequestError(403, 'Cross-site requests are not allowed.');
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (!await isAllowed(address)) throw new RequestError(429, 'That is a lot of requests. Please wait a few minutes and try again.');
-  return tasks[name](await readJson(request));
+  const body = await readJson(request);
+  let answeredBy;
+  const tasks = tasksFor(body.model, (model) => { answeredBy = model; });
+  return { ...await tasks[name](body), answeredBy };
 }
 
 export async function handleApi(request, context) {
   const name = new URL(request.url).pathname.replace(/^\/api\//, '');
   try {
-    if (name === 'status') return json(200, { model: context.model });
+    if (name === 'status') return json(200, await context.status());
     return json(200, await runTask(request, name, context));
   } catch (err) {
     if (err instanceof RequestError) return json(err.status, { error: err.message });
