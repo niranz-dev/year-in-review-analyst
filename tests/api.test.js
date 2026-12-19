@@ -6,7 +6,7 @@ import { RequestError } from '../server/validate.js';
 
 const context = {
   model: 'google/gemini-test',
-  limiter: { limit: async ({ key }) => ({ success: key !== 'busy' }) },
+  isAllowed: async (address) => address !== 'busy',
   tasks: {
     echo: async (body) => body,
     refuse: async () => { throw new RequestError(400, 'Clear reason'); },

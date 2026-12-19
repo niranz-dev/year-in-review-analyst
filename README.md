@@ -38,7 +38,7 @@ The rules live in [`public/shared/evidence.js`](public/shared/evidence.js) and [
 public/          the page: HTML, CSS and small JavaScript modules, no framework and no build step
 public/shared/   evidence, privacy and size rules, used by both the browser and the server
 server/          Cloudflare Worker: checks each request, calls Gemini, checks the answer
-tests/           71 tests using Node's built-in test runner
+tests/           74 tests using Node's built-in test runner
 ```
 
 **Generative AI:** Google Gemini 3.6 Flash, with Gemini 3.8 Flash as backup, called live through OpenRouter for all five tasks: analyse, ask, challenge, plan and story. Nothing is pre-written. If Gemini does not answer, the app says so instead of showing a substitute.
@@ -57,7 +57,7 @@ npm test           # no network or key needed
 
 ## Assumptions
 
-- **One person or team, one browser.** The session is saved in the browser's local storage so a refresh does not lose it. There are no accounts and no database. The server keeps nothing.
+- **One person or team, one browser.** The session is saved in the browser's local storage so a refresh does not lose it. There are no accounts and no database. The server does not store entries or answers.
 - **Private means private from the story, not from the analysis.** Private entries still inform what you see yourself. Entries are sent to Gemini, through OpenRouter, when you ask for a result, using only hosts that do not keep or train on them.
 - **A conclusion can be influenced by a private entry without citing it.** The app cannot detect that, so it asks you to read the story before sharing it.
 - **Notes with no date are kept,** placed at 1 July, and you are told how many there were.
@@ -65,7 +65,7 @@ npm test           # no network or key needed
 
 ## Quality notes
 
-- **Security:** strict Content Security Policy, all text rendered as text and never as HTML, every request validated and size-limited, 20 requests a minute per visitor, cross-site calls refused, instructions kept apart from user text in every prompt, and personal text kept out of logs.
+- **Security:** strict Content Security Policy, all text rendered as text and never as HTML, every request validated and size-limited, an exact limit of 30 requests a minute and 300 an hour for each visitor, cross-site calls refused, instructions kept apart from user text in every prompt, and personal text kept out of logs.
 - **Efficiency:** no framework or dependencies. Cloudflare serves and compresses the page files without running our code. Results arrive in about 5 to 10 seconds. Switching one entry to private updates one row, not the whole table.
 - **Testing:** `npm test` covers file parsing, evidence and privacy rules, all five tasks, the API checks, and what happens when data changes while Gemini is working. Gemini is replaced by a stand-in in tests only.
 - **Accessibility:** keyboard-operable tabs, labelled controls, announced status messages, text contrast of at least 4.5:1, reduced-motion support, and a table for every value in the energy chart.
